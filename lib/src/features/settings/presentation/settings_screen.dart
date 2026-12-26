@@ -38,11 +38,10 @@ class SettingsScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Portable schema v$kCurrentExportSchemaVersion JSON export '
-                  'covering equipment, custom settings, beans, and recipes.',
-                  style: Theme.of(dialogContext).textTheme.bodyMedium,
+                  'SCHEMA V$kCurrentExportSchemaVersion',
+                  style: AppTypography.microLabel(dialogContext),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
                 Container(
                   constraints: const BoxConstraints(maxHeight: 240),
                   width: double.infinity,
@@ -308,10 +307,6 @@ class SettingsScreen extends ConsumerWidget {
                     ListTile(
                       leading: const Icon(Icons.download_outlined),
                       title: const Text('Export Data (JSON)'),
-                      subtitle: const Text(
-                        'Portable backup of equipment, settings, beans, and '
-                        'recipes',
-                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _exportJson(context, ref),
                     ),
@@ -319,9 +314,6 @@ class SettingsScreen extends ConsumerWidget {
                     ListTile(
                       leading: const Icon(Icons.upload_file_outlined),
                       title: const Text('Import JSON File'),
-                      subtitle: const Text(
-                        'Pick a .json backup file to merge or replace data',
-                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _pickJsonFile(context, ref),
                     ),
@@ -329,9 +321,6 @@ class SettingsScreen extends ConsumerWidget {
                     ListTile(
                       leading: const Icon(Icons.paste_outlined),
                       title: const Text('Import JSON from Text'),
-                      subtitle: const Text(
-                        'Paste JSON directly for quick import and validation',
-                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _openPasteImportDialog(context, ref),
                     ),
@@ -346,10 +335,6 @@ class SettingsScreen extends ConsumerWidget {
                         style: textTheme.bodyLarge?.copyWith(
                           color: colors.danger,
                         ),
-                      ),
-                      subtitle: const Text(
-                        'Permanently erase all local recipes, beans, and '
-                        'equipment',
                       ),
                       onTap: () => _clearAllLocalData(context, ref),
                     ),
@@ -369,7 +354,7 @@ class SettingsScreen extends ConsumerWidget {
                     ListTile(
                       leading: const Icon(Icons.sync_outlined),
                       title: const Text('Account & Sync'),
-                      subtitle: const Text('Local-only mode active'),
+                      subtitle: const Text('Local-only mode'),
                       trailing: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -384,9 +369,6 @@ class SettingsScreen extends ConsumerWidget {
                     ListTile(
                       leading: const Icon(Icons.privacy_tip_outlined),
                       title: const Text('Privacy Policy & Impressum'),
-                      subtitle: const Text(
-                        'GDPR data ownership, zero trackers, legal notice',
-                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => context.go('/settings/privacy'),
                     ),

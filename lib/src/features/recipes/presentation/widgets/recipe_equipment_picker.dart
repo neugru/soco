@@ -38,14 +38,30 @@ class RecipeEquipmentPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('EQUIPMENT', style: AppTypography.microLabel(context)),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Choose either one All-in-One, or up to one brew device '
-          '(Espresso Machine or Brewer) plus one Grinder.',
-          style: textTheme.bodySmall,
+        Row(
+          children: [
+            Text('EQUIPMENT', style: AppTypography.microLabel(context)),
+            Tooltip(
+              message:
+                  'One All-in-One, or up to one brew device '
+                  '(Espresso Machine or Brewer) plus one Grinder.',
+              triggerMode: TooltipTriggerMode.tap,
+              child: SizedBox(
+                width: AppSpacing.minTapTarget,
+                height: AppSpacing.minTapTarget,
+                child: Center(
+                  child: Icon(
+                    Icons.help_outline,
+                    size: 16,
+                    color: colors.inkTertiary,
+                    semanticLabel: 'Equipment compatibility rules',
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         if (selectedEquipment.isNotEmpty) ...[
           Wrap(
             spacing: AppSpacing.sm,
@@ -65,11 +81,7 @@ class RecipeEquipmentPicker extends StatelessWidget {
         if (availableEquipment.isEmpty)
           HairlineCard(
             backgroundColor: colors.surfaceMuted,
-            child: Text(
-              'No equipment available yet. Add equipment in the Equipment tab '
-              'to attach machines, grinders, or brewers.',
-              style: textTheme.bodyMedium,
-            ),
+            child: Text('No equipment added yet.', style: textTheme.bodyMedium),
           )
         else
           HairlineCard(

@@ -55,19 +55,12 @@ class CustomSettingsBuilder extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Define only the settings you adjust on this equipment. '
-          'No forced presets are added automatically.',
-          style: textTheme.bodySmall,
-        ),
         const SizedBox(height: AppSpacing.md),
         if (settings.isEmpty)
           HairlineCard(
             backgroundColor: colors.surfaceMuted,
             child: Text(
-              'No custom settings defined yet. Tap "Add Setting" to add your '
-              'first knob, toggle, or choice.',
+              'No custom settings defined yet.',
               style: textTheme.bodyMedium,
             ),
           )

@@ -174,7 +174,7 @@ class EquipmentDetailScreen extends ConsumerWidget {
                   if (detail.settings.isEmpty)
                     HairlineCard(
                       child: Text(
-                        'No custom settings defined for this equipment yet.',
+                        'No custom settings defined.',
                         style: textTheme.bodyMedium,
                       ),
                     )
@@ -203,7 +203,7 @@ class EquipmentDetailScreen extends ConsumerWidget {
                       if (recipes.isEmpty) {
                         return HairlineCard(
                           child: Text(
-                            'No recipes attach this equipment yet.',
+                            'No linked recipes.',
                             style: textTheme.bodyMedium,
                           ),
                         );

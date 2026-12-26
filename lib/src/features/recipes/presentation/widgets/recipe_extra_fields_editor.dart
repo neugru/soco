@@ -76,12 +76,6 @@ class RecipeExtraFieldsEditor extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Optional freeform pairs for non-machine details '
-          '(e.g. WDT, paper filter, bloom, milk).',
-          style: textTheme.bodySmall,
-        ),
         const SizedBox(height: AppSpacing.md),
         if (fields.isEmpty)
           HairlineCard(
@@ -105,7 +99,7 @@ class RecipeExtraFieldsEditor extends StatelessWidget {
                               initialValue: fields[i].label,
                               decoration: const InputDecoration(
                                 labelText: 'Label',
-                                hintText: 'e.g. WDT, Bloom',
+                                hintText: 'e.g. WDT, Paper filter, Bloom',
                               ),
                               onChanged: (v) {
                                 fields[i].label = v;
@@ -129,7 +123,7 @@ class RecipeExtraFieldsEditor extends StatelessWidget {
                               initialValue: fields[i].value,
                               decoration: const InputDecoration(
                                 labelText: 'Value',
-                                hintText: 'e.g. Yes, 45g / 30s',
+                                hintText: 'e.g. Yes, Bottom, 45g / 30s',
                               ),
                               onChanged: (v) {
                                 fields[i].value = v;

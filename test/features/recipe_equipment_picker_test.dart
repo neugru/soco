@@ -49,6 +49,10 @@ void main() {
         ),
       );
 
+      // Inline helper prose is omitted; compact '?' info tooltip is present.
+      expect(find.textContaining('Choose either one All-in-One'), findsNothing);
+      expect(find.byIcon(Icons.help_outline), findsOneWidget);
+
       // Attach Espresso Machine -> blocks Brewer & All-in-One, allows Grinder.
       await tester.tap(find.text('Lelit Mara X'));
       await tester.pumpAndSettle();
