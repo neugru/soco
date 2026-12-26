@@ -34,16 +34,6 @@ class HairlineCard extends StatelessWidget {
     final bg = backgroundColor ?? colors.surface;
     final border = borderColor ?? colors.border;
 
-    final decoration = BoxDecoration(
-      color: bg,
-      borderRadius: AppRadius.mdAll,
-      border: AppRadius.hairlineBorder(border),
-    );
-
-    if (onTap == null) {
-      return Container(decoration: decoration, padding: padding, child: child);
-    }
-
     return Material(
       color: bg,
       shape: RoundedRectangleBorder(
@@ -51,11 +41,13 @@ class HairlineCard extends StatelessWidget {
         side: AppRadius.hairlineSide(border),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        hoverColor: colors.hoverOverlay,
-        child: Padding(padding: padding, child: child),
-      ),
+      child: onTap == null
+          ? Padding(padding: padding, child: child)
+          : InkWell(
+              onTap: onTap,
+              hoverColor: colors.hoverOverlay,
+              child: Padding(padding: padding, child: child),
+            ),
     );
   }
 }

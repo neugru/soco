@@ -4,7 +4,18 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:soco/src/core/widgets/widgets.dart';
 import 'package:soco/src/features/auth/presentation/auth_placeholder_screens.dart';
 import 'package:soco/src/features/auth/presentation/auth_providers.dart';
-import 'package:soco/src/routing/placeholder_screens.dart';
+import 'package:soco/src/features/beans/presentation/bean_detail_screen.dart';
+import 'package:soco/src/features/beans/presentation/bean_form_screen.dart';
+import 'package:soco/src/features/beans/presentation/beans_list_screen.dart';
+import 'package:soco/src/features/equipment/presentation/equipment_detail_screen.dart';
+import 'package:soco/src/features/equipment/presentation/equipment_form_screen.dart';
+import 'package:soco/src/features/equipment/presentation/equipment_list_screen.dart';
+import 'package:soco/src/features/recipes/presentation/recipe_detail_screen.dart';
+import 'package:soco/src/features/recipes/presentation/recipe_form_screen.dart';
+import 'package:soco/src/features/recipes/presentation/recipes_list_screen.dart';
+import 'package:soco/src/features/settings/presentation/account_settings_screen.dart';
+import 'package:soco/src/features/settings/presentation/privacy_settings_screen.dart';
+import 'package:soco/src/features/settings/presentation/settings_screen.dart';
 
 part 'app_router.g.dart';
 
@@ -34,46 +45,27 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: '/recipes',
-                builder: (context, state) => const RoutePlaceholderScreen(
-                  title: 'Recipes',
-                  subtitle: 'Your dialed-in coffee recipes will appear here.',
-                  icon: Icons.menu_book_outlined,
-                  showSyncBadge: true,
-                ),
+                builder: (context, state) => const RecipesListScreen(),
                 routes: [
                   GoRoute(
                     path: 'new',
                     builder: (context, state) {
                       final beanId = state.uri.queryParameters['beanId'];
-                      return RoutePlaceholderScreen(
-                        title: 'New Recipe',
-                        subtitle: beanId == null
-                            ? 'Create a new recipe.'
-                            : 'Create a new recipe for bean $beanId.',
-                        icon: Icons.add_circle_outline,
-                      );
+                      return RecipeFormScreen(initialBeanId: beanId);
                     },
                   ),
                   GoRoute(
                     path: ':id',
                     builder: (context, state) {
                       final id = state.pathParameters['id']!;
-                      return RoutePlaceholderScreen(
-                        title: 'Recipe',
-                        subtitle: 'Recipe detail view for $id.',
-                        icon: Icons.menu_book_outlined,
-                      );
+                      return RecipeDetailScreen(recipeId: id);
                     },
                     routes: [
                       GoRoute(
                         path: 'edit',
                         builder: (context, state) {
                           final id = state.pathParameters['id']!;
-                          return RoutePlaceholderScreen(
-                            title: 'Edit Recipe',
-                            subtitle: 'Edit recipe $id.',
-                            icon: Icons.edit_outlined,
-                          );
+                          return RecipeFormScreen(recipeId: id);
                         },
                       ),
                     ],
@@ -86,40 +78,24 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: '/equipment',
-                builder: (context, state) => const RoutePlaceholderScreen(
-                  title: 'Equipment',
-                  subtitle: 'Manage machines, grinders, and custom settings.',
-                  icon: Icons.coffee_maker_outlined,
-                ),
+                builder: (context, state) => const EquipmentListScreen(),
                 routes: [
                   GoRoute(
                     path: 'new',
-                    builder: (context, state) => const RoutePlaceholderScreen(
-                      title: 'New Equipment',
-                      subtitle: 'Add a new piece of coffee equipment.',
-                      icon: Icons.add_circle_outline,
-                    ),
+                    builder: (context, state) => const EquipmentFormScreen(),
                   ),
                   GoRoute(
                     path: ':id',
                     builder: (context, state) {
                       final id = state.pathParameters['id']!;
-                      return RoutePlaceholderScreen(
-                        title: 'Equipment Detail',
-                        subtitle: 'Equipment detail view for $id.',
-                        icon: Icons.coffee_maker_outlined,
-                      );
+                      return EquipmentDetailScreen(equipmentId: id);
                     },
                     routes: [
                       GoRoute(
                         path: 'edit',
                         builder: (context, state) {
                           final id = state.pathParameters['id']!;
-                          return RoutePlaceholderScreen(
-                            title: 'Edit Equipment',
-                            subtitle: 'Edit equipment $id.',
-                            icon: Icons.edit_outlined,
-                          );
+                          return EquipmentFormScreen(equipmentId: id);
                         },
                       ),
                     ],
@@ -132,40 +108,24 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: '/beans',
-                builder: (context, state) => const RoutePlaceholderScreen(
-                  title: 'Beans',
-                  subtitle: 'Track your coffee roasters, origins, and bags.',
-                  icon: Icons.grain_outlined,
-                ),
+                builder: (context, state) => const BeansListScreen(),
                 routes: [
                   GoRoute(
                     path: 'new',
-                    builder: (context, state) => const RoutePlaceholderScreen(
-                      title: 'New Bean',
-                      subtitle: 'Add a new coffee bean.',
-                      icon: Icons.add_circle_outline,
-                    ),
+                    builder: (context, state) => const BeanFormScreen(),
                   ),
                   GoRoute(
                     path: ':id',
                     builder: (context, state) {
                       final id = state.pathParameters['id']!;
-                      return RoutePlaceholderScreen(
-                        title: 'Bean Detail',
-                        subtitle: 'Bean detail view for $id.',
-                        icon: Icons.grain_outlined,
-                      );
+                      return BeanDetailScreen(beanId: id);
                     },
                     routes: [
                       GoRoute(
                         path: 'edit',
                         builder: (context, state) {
                           final id = state.pathParameters['id']!;
-                          return RoutePlaceholderScreen(
-                            title: 'Edit Bean',
-                            subtitle: 'Edit bean $id.',
-                            icon: Icons.edit_outlined,
-                          );
+                          return BeanFormScreen(beanId: id);
                         },
                       ),
                     ],
@@ -178,27 +138,15 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: '/settings',
-                builder: (context, state) => const RoutePlaceholderScreen(
-                  title: 'Settings',
-                  subtitle: 'Appearance, data export/import, and account.',
-                  icon: Icons.tune_outlined,
-                ),
+                builder: (context, state) => const SettingsScreen(),
                 routes: [
                   GoRoute(
                     path: 'account',
-                    builder: (context, state) => const RoutePlaceholderScreen(
-                      title: 'Account & Sync',
-                      subtitle: 'Local-only guest mode is currently active.',
-                      icon: Icons.sync_outlined,
-                    ),
+                    builder: (context, state) => const AccountSettingsScreen(),
                   ),
                   GoRoute(
                     path: 'privacy',
-                    builder: (context, state) => const RoutePlaceholderScreen(
-                      title: 'Privacy & Legal',
-                      subtitle: 'Privacy policy and Impressum details.',
-                      icon: Icons.privacy_tip_outlined,
-                    ),
+                    builder: (context, state) => const PrivacySettingsScreen(),
                   ),
                 ],
               ),
