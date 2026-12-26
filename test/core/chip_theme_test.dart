@@ -10,14 +10,14 @@ import 'package:soco/src/features/equipment/presentation/equipment_type_ui.dart'
 import '../fakes/fake_repositories.dart';
 
 void main() {
-  group('AppTheme chipTheme', () {
+  group('AppTheme chipTheme and popupMenuTheme', () {
     for (final entry in <(String, ThemeData, AppColorTokens)>[
       ('light', AppTheme.light(), AppColorTokens.light),
       ('dark', AppTheme.dark(), AppColorTokens.dark),
     ]) {
       final (label, theme, colors) = entry;
 
-      test('configures Swiss minimal chip tokens in $label mode', () {
+      test('configures Swiss minimal chip & popup tokens in $label mode', () {
         final chipTheme = theme.chipTheme;
 
         expect(chipTheme.showCheckmark, isFalse);
@@ -64,6 +64,20 @@ void main() {
         );
         expect(unselectedDeleteColor, colors.inkSecondary);
         expect(selectedDeleteColor, colors.accent);
+
+        final popupTheme = theme.popupMenuTheme;
+        expect(popupTheme.elevation, 0);
+        expect(popupTheme.shadowColor, Colors.transparent);
+        expect(popupTheme.surfaceTintColor, Colors.transparent);
+        expect(popupTheme.color, colors.surface);
+        expect(popupTheme.position, PopupMenuPosition.under);
+        expect(
+          popupTheme.shape,
+          RoundedRectangleBorder(
+            borderRadius: AppRadius.mdAll,
+            side: AppRadius.hairlineSide(colors.border),
+          ),
+        );
       });
     }
   });
@@ -77,7 +91,68 @@ void main() {
 
       testWidgets(
         'renders hairline border, accent tint, visible avatar, and stable '
-        'size on toggle in $label mode',
+        'size on FilterChip & ChoiceChip in $label mode',
+        (tester) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.light(),
+              darkTheme: AppTheme.dark(),
+              themeMode: themeMode,
+              home: const _ChipHarness(),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final iconFilterChip = find.widgetWithText(FilterChip, 'Starred');
+          final textFilterChip = find.widgetWithText(FilterChip, 'Tagged');
+
+          final iconFilterSizeBefore = tester.getSize(iconFilterChip);
+          final textFilterSizeBefore = tester.getSize(textFilterChip);
+
+          _expectChipVisualState(
+            tester,
+            chipFinder: iconFilterChip,
+            labelText: 'Starred',
+            colors: colors,
+            selected: false,
+            expectedIcon: Icons.star_outline,
+          );
+          _expectChipVisualState(
+            tester,
+            chipFinder: textFilterChip,
+            labelText: 'Tagged',
+            colors: colors,
+            selected: false,
+          );
+
+          await tester.tap(iconFilterChip);
+          await tester.pumpAndSettle();
+          await tester.tap(textFilterChip);
+          await tester.pumpAndSettle();
+
+          _expectChipVisualState(
+            tester,
+            chipFinder: iconFilterChip,
+            labelText: 'Starred',
+            colors: colors,
+            selected: true,
+            expectedIcon: Icons.star,
+          );
+          _expectChipVisualState(
+            tester,
+            chipFinder: textFilterChip,
+            labelText: 'Tagged',
+            colors: colors,
+            selected: true,
+          );
+
+          expect(tester.getSize(iconFilterChip), iconFilterSizeBefore);
+          expect(tester.getSize(textFilterChip), textFilterSizeBefore);
+        },
+      );
+
+      testWidgets(
+        'renders stable ChoiceChips on Equipment list in $label mode',
         (tester) async {
           tester.view.physicalSize = const Size(1200, 900);
           tester.view.devicePixelRatio = 1;
@@ -97,58 +172,6 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          // Recipes tab: Favorites (FilterChip with avatar) + Grinder
-          // (ChoiceChip with avatar).
-          final favoritesChip = find.widgetWithText(FilterChip, 'Favorites');
-          final grinderChip = find.widgetWithText(ChoiceChip, 'Grinder');
-
-          final favoritesSizeBefore = tester.getSize(favoritesChip);
-          final grinderSizeBefore = tester.getSize(grinderChip);
-
-          _expectChipVisualState(
-            tester,
-            chipFinder: favoritesChip,
-            labelText: 'Favorites',
-            colors: colors,
-            selected: false,
-            expectedIcon: Icons.star_outline,
-          );
-          _expectChipVisualState(
-            tester,
-            chipFinder: grinderChip,
-            labelText: 'Grinder',
-            colors: colors,
-            selected: false,
-            expectedIcon: EquipmentType.grinder.icon,
-          );
-
-          await tester.tap(favoritesChip);
-          await tester.pumpAndSettle();
-          await tester.tap(grinderChip);
-          await tester.pumpAndSettle();
-
-          _expectChipVisualState(
-            tester,
-            chipFinder: favoritesChip,
-            labelText: 'Favorites',
-            colors: colors,
-            selected: true,
-            expectedIcon: Icons.star,
-          );
-          _expectChipVisualState(
-            tester,
-            chipFinder: grinderChip,
-            labelText: 'Grinder',
-            colors: colors,
-            selected: true,
-            expectedIcon: EquipmentType.grinder.icon,
-          );
-
-          expect(tester.getSize(favoritesChip), favoritesSizeBefore);
-          expect(tester.getSize(grinderChip), grinderSizeBefore);
-
-          // Equipment tab: All (text-only ChoiceChip), Brewer (avatar
-          // ChoiceChip), Show archived (text-only FilterChip).
           await tester.tap(
             find.descendant(
               of: find.byType(NavigationRail),
@@ -159,14 +182,9 @@ void main() {
 
           final allChip = find.widgetWithText(ChoiceChip, 'All');
           final brewerChip = find.widgetWithText(ChoiceChip, 'Brewer');
-          final showArchivedChip = find.widgetWithText(
-            FilterChip,
-            'Show archived',
-          );
 
           final allSizeBefore = tester.getSize(allChip);
           final brewerSizeBefore = tester.getSize(brewerChip);
-          final showArchivedSizeBefore = tester.getSize(showArchivedChip);
 
           _expectChipVisualState(
             tester,
@@ -182,19 +200,10 @@ void main() {
             colors: colors,
             selected: false,
             expectedIcon: EquipmentType.brewer.icon,
-          );
-          _expectChipVisualState(
-            tester,
-            chipFinder: showArchivedChip,
-            labelText: 'Show archived',
-            colors: colors,
-            selected: false,
           );
 
           await tester.tap(brewerChip);
           await tester.pumpAndSettle();
-          await tester.tap(showArchivedChip);
-          await tester.pumpAndSettle();
 
           _expectChipVisualState(
             tester,
@@ -211,58 +220,52 @@ void main() {
             selected: true,
             expectedIcon: EquipmentType.brewer.icon,
           );
-          _expectChipVisualState(
-            tester,
-            chipFinder: showArchivedChip,
-            labelText: 'Show archived',
-            colors: colors,
-            selected: true,
-          );
 
           expect(tester.getSize(allChip), allSizeBefore);
           expect(tester.getSize(brewerChip), brewerSizeBefore);
-          expect(tester.getSize(showArchivedChip), showArchivedSizeBefore);
-
-          // Beans tab: Archived (text-only FilterChip beside search TextField).
-          await tester.tap(
-            find.descendant(
-              of: find.byType(NavigationRail),
-              matching: find.text('Beans'),
-            ),
-          );
-          await tester.pumpAndSettle();
-
-          final archivedChip = find.widgetWithText(FilterChip, 'Archived');
-          final searchField = find.byType(TextField).first;
-
-          final archivedSizeBefore = tester.getSize(archivedChip);
-          final searchFieldSizeBefore = tester.getSize(searchField);
-
-          _expectChipVisualState(
-            tester,
-            chipFinder: archivedChip,
-            labelText: 'Archived',
-            colors: colors,
-            selected: false,
-          );
-
-          await tester.tap(archivedChip);
-          await tester.pumpAndSettle();
-
-          _expectChipVisualState(
-            tester,
-            chipFinder: archivedChip,
-            labelText: 'Archived',
-            colors: colors,
-            selected: true,
-          );
-
-          expect(tester.getSize(archivedChip), archivedSizeBefore);
-          expect(tester.getSize(searchField), searchFieldSizeBefore);
         },
       );
     }
   });
+}
+
+class _ChipHarness extends StatefulWidget {
+  const new();
+
+  @override
+  State<_ChipHarness> createState() => _ChipHarnessState();
+}
+
+class _ChipHarnessState extends State<_ChipHarness> {
+  bool _starred = false;
+  bool _tagged = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Scaffold(
+      body: Wrap(
+        spacing: AppSpacing.sm,
+        children: [
+          FilterChip(
+            avatar: Icon(
+              _starred ? Icons.star : Icons.star_outline,
+              size: 16,
+              color: _starred ? colors.accent : colors.inkSecondary,
+            ),
+            label: const Text('Starred'),
+            selected: _starred,
+            onSelected: (value) => setState(() => _starred = value),
+          ),
+          FilterChip(
+            label: const Text('Tagged'),
+            selected: _tagged,
+            onSelected: (value) => setState(() => _tagged = value),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 void _expectChipVisualState(

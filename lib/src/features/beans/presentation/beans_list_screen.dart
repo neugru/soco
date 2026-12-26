@@ -52,6 +52,10 @@ class _BeansListScreenState extends ConsumerState<BeansListScreen> {
       appBar: AppBar(
         title: const Text('Beans'),
         actions: [
+          ArchiveFilterButton(
+            showArchived: _showArchived,
+            onChanged: (value) => setState(() => _showArchived = value),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
             child: IconButton(
@@ -66,35 +70,23 @@ class _BeansListScreenState extends ConsumerState<BeansListScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    decoration: InputDecoration(
-                      hintText: 'Search roaster, bean, origin, process...',
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: _query.isEmpty
-                          ? null
-                          : IconButton(
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() => _query = '');
-                              },
-                              tooltip: 'Clear search',
-                              icon: const Icon(Icons.close),
-                            ),
-                    ),
-                    onChanged: (value) => setState(() => _query = value),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                FilterChip(
-                  label: const Text('Archived'),
-                  selected: _showArchived,
-                  onSelected: (value) => setState(() => _showArchived = value),
-                ),
-              ],
+            TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: 'Search roaster, bean, origin, process...',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close),
+                      ),
+              ),
+              onChanged: (value) => setState(() => _query = value),
             ),
             const SizedBox(height: AppSpacing.lg),
             Expanded(

@@ -92,19 +92,65 @@ class RecipeDetailScreen extends ConsumerWidget {
                 ),
               ),
               IconButton(
-                onPressed: () => _duplicate(context, ref),
-                tooltip: 'Duplicate recipe',
-                icon: const Icon(Icons.copy_outlined),
-              ),
-              IconButton(
                 onPressed: () => context.go('/recipes/$recipeId/edit'),
                 tooltip: 'Edit recipe',
                 icon: const Icon(Icons.edit_outlined),
               ),
-              IconButton(
-                onPressed: () => _delete(context, ref, detail),
-                tooltip: 'Delete recipe',
-                icon: Icon(Icons.delete_outline, color: colors.danger),
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: PopupMenuButton<_RecipeMenuAction>(
+                  tooltip: 'More options',
+                  icon: const Icon(Icons.more_vert),
+                  onSelected: (action) async {
+                    switch (action) {
+                      case _RecipeMenuAction.duplicate:
+                        await _duplicate(context, ref);
+                      case _RecipeMenuAction.delete:
+                        await _delete(context, ref, detail);
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: _RecipeMenuAction.duplicate,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.copy_outlined,
+                            size: 18,
+                            color: colors.inkSecondary,
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Text(
+                            'Duplicate',
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colors.inkPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuDivider(height: 1),
+                    PopupMenuItem(
+                      value: _RecipeMenuAction.delete,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.delete_outline,
+                            size: 18,
+                            color: colors.danger,
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Text(
+                            'Delete',
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colors.danger,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -257,3 +303,5 @@ class RecipeDetailScreen extends ConsumerWidget {
     );
   }
 }
+
+enum _RecipeMenuAction { duplicate, delete }

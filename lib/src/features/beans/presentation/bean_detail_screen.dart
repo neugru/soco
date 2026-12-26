@@ -92,23 +92,67 @@ class BeanDetailScreen extends ConsumerWidget {
             title: Text(bean.name),
             actions: [
               IconButton(
-                onPressed: () => _toggleArchive(context, ref, bean),
-                tooltip: bean.archived ? 'Restore bean' : 'Archive bean',
-                icon: Icon(
-                  bean.archived
-                      ? Icons.unarchive_outlined
-                      : Icons.archive_outlined,
-                ),
-              ),
-              IconButton(
                 onPressed: () => context.go('/beans/$beanId/edit'),
                 tooltip: 'Edit bean',
                 icon: const Icon(Icons.edit_outlined),
               ),
-              IconButton(
-                onPressed: () => _deleteBean(context, ref, bean),
-                tooltip: 'Delete bean',
-                icon: Icon(Icons.delete_outline, color: colors.danger),
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: PopupMenuButton<_BeanMenuAction>(
+                  tooltip: 'More options',
+                  icon: const Icon(Icons.more_vert),
+                  onSelected: (action) async {
+                    switch (action) {
+                      case _BeanMenuAction.toggleArchive:
+                        await _toggleArchive(context, ref, bean);
+                      case _BeanMenuAction.delete:
+                        await _deleteBean(context, ref, bean);
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: _BeanMenuAction.toggleArchive,
+                      child: Row(
+                        children: [
+                          Icon(
+                            bean.archived
+                                ? Icons.unarchive_outlined
+                                : Icons.archive_outlined,
+                            size: 18,
+                            color: colors.inkSecondary,
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Text(
+                            bean.archived ? 'Restore' : 'Archive',
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colors.inkPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuDivider(height: 1),
+                    PopupMenuItem(
+                      value: _BeanMenuAction.delete,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.delete_outline,
+                            size: 18,
+                            color: colors.danger,
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Text(
+                            'Delete',
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colors.danger,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -263,3 +307,5 @@ class _MetaField extends StatelessWidget {
     );
   }
 }
+
+enum _BeanMenuAction { toggleArchive, delete }

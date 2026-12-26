@@ -93,25 +93,67 @@ class EquipmentDetailScreen extends ConsumerWidget {
             title: Text(eq.name),
             actions: [
               IconButton(
-                onPressed: () => _toggleArchive(context, ref, detail),
-                tooltip: eq.archived
-                    ? 'Restore equipment'
-                    : 'Archive equipment',
-                icon: Icon(
-                  eq.archived
-                      ? Icons.unarchive_outlined
-                      : Icons.archive_outlined,
-                ),
-              ),
-              IconButton(
                 onPressed: () => context.go('/equipment/$equipmentId/edit'),
                 tooltip: 'Edit equipment',
                 icon: const Icon(Icons.edit_outlined),
               ),
-              IconButton(
-                onPressed: () => _deleteEquipment(context, ref, detail),
-                tooltip: 'Delete equipment',
-                icon: Icon(Icons.delete_outline, color: colors.danger),
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: PopupMenuButton<_EquipmentMenuAction>(
+                  tooltip: 'More options',
+                  icon: const Icon(Icons.more_vert),
+                  onSelected: (action) async {
+                    switch (action) {
+                      case _EquipmentMenuAction.toggleArchive:
+                        await _toggleArchive(context, ref, detail);
+                      case _EquipmentMenuAction.delete:
+                        await _deleteEquipment(context, ref, detail);
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: _EquipmentMenuAction.toggleArchive,
+                      child: Row(
+                        children: [
+                          Icon(
+                            eq.archived
+                                ? Icons.unarchive_outlined
+                                : Icons.archive_outlined,
+                            size: 18,
+                            color: colors.inkSecondary,
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Text(
+                            eq.archived ? 'Restore' : 'Archive',
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colors.inkPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuDivider(height: 1),
+                    PopupMenuItem(
+                      value: _EquipmentMenuAction.delete,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.delete_outline,
+                            size: 18,
+                            color: colors.danger,
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Text(
+                            'Delete',
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colors.danger,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -308,3 +350,5 @@ class _SettingSummaryRow extends StatelessWidget {
     );
   }
 }
+
+enum _EquipmentMenuAction { toggleArchive, delete }

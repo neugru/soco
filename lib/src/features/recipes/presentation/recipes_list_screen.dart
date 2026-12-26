@@ -8,13 +8,12 @@ import 'package:soco/src/core/theme/theme.dart';
 import 'package:soco/src/core/widgets/widgets.dart';
 import 'package:soco/src/features/beans/domain/bean.dart';
 import 'package:soco/src/features/beans/presentation/beans_providers.dart';
-import 'package:soco/src/features/equipment/domain/equipment.dart';
 import 'package:soco/src/features/equipment/presentation/equipment_type_ui.dart';
 import 'package:soco/src/features/recipes/domain/recipe_detail.dart';
 import 'package:soco/src/features/recipes/presentation/recipes_providers.dart';
 
-/// Primary Recipes list screen with search, favorites/bean/equipment filters,
-/// and compact scannable Swiss recipe cards.
+/// Primary Recipes list screen with search, bean and favorites filters, and
+/// compact scannable Swiss recipe cards.
 class RecipesListScreen extends ConsumerStatefulWidget {
   /// Creates the recipes list screen.
   const new({super.key});
@@ -27,7 +26,6 @@ class _RecipesListScreenState extends ConsumerState<RecipesListScreen> {
   final _searchController = TextEditingController();
   String _query = '';
   bool _favoritesOnly = false;
-  EquipmentType? _equipmentTypeFilter;
   String? _beanIdFilter;
 
   @override
@@ -40,12 +38,6 @@ class _RecipesListScreenState extends ConsumerState<RecipesListScreen> {
     if (_favoritesOnly && !detail.recipe.favorite) return false;
     if (_beanIdFilter != null && detail.recipe.beanId != _beanIdFilter) {
       return false;
-    }
-    if (_equipmentTypeFilter != null) {
-      final hasType = detail.equipmentDetails.any(
-        (eq) => eq.equipment?.type == _equipmentTypeFilter,
-      );
-      if (!hasType) return false;
     }
 
     final needle = _query.trim().toLowerCase();
@@ -62,10 +54,12 @@ class _RecipesListScreenState extends ConsumerState<RecipesListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
     final recipesAsync = ref.watch(recipeDetailsListProvider);
     final beansAsync = ref.watch(beansListProvider(includeArchived: true));
     final beans = beansAsync.asData?.value ?? const <Bean>[];
+    final resolvedBeanFilter = beans.any((b) => b.id == _beanIdFilter)
+        ? _beanIdFilter
+        : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -105,57 +99,33 @@ class _RecipesListScreenState extends ConsumerState<RecipesListScreen> {
               ),
               onChanged: (value) => setState(() => _query = value),
             ),
-            const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                FilterChip(
-                  avatar: Icon(
-                    _favoritesOnly ? Icons.star : Icons.star_outline,
-                    size: 16,
-                    color: _favoritesOnly ? colors.accent : colors.inkSecondary,
-                  ),
-                  label: const Text('Favorites'),
-                  selected: _favoritesOnly,
-                  onSelected: (v) => setState(() => _favoritesOnly = v),
-                ),
-                for (final type in EquipmentType.values)
-                  ChoiceChip(
-                    avatar: Icon(
-                      type.icon,
-                      size: 16,
-                      color: _equipmentTypeFilter == type
-                          ? colors.accent
-                          : colors.inkSecondary,
-                    ),
-                    label: Text(type.label),
-                    selected: _equipmentTypeFilter == type,
-                    onSelected: (_) => setState(
-                      () => _equipmentTypeFilter = _equipmentTypeFilter == type
-                          ? null
-                          : type,
-                    ),
-                  ),
-                if (beans.isNotEmpty)
-                  SizedBox(
-                    width: 220,
+            const SizedBox(height: AppSpacing.sm),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
                     child: DropdownButtonFormField<String?>(
-                      initialValue: beans.any((b) => b.id == _beanIdFilter)
-                          ? _beanIdFilter
-                          : null,
+                      key: ValueKey(
+                        'recipes-bean-filter-${resolvedBeanFilter ?? 'all'}',
+                      ),
+                      initialValue: resolvedBeanFilter,
+                      isExpanded: true,
                       decoration: const InputDecoration(
-                        labelText: 'Bean',
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,
-                          vertical: AppSpacing.sm,
+                          vertical: AppSpacing.md,
                         ),
                       ),
                       items: [
-                        const DropdownMenuItem(child: Text('All beans')),
+                        const DropdownMenuItem<String?>(
+                          child: Text(
+                            'All beans',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                         for (final bean in beans)
-                          DropdownMenuItem(
+                          DropdownMenuItem<String?>(
                             value: bean.id,
                             child: Text(
                               bean.displayLabel,
@@ -163,10 +133,19 @@ class _RecipesListScreenState extends ConsumerState<RecipesListScreen> {
                             ),
                           ),
                       ],
-                      onChanged: (val) => setState(() => _beanIdFilter = val),
+                      onChanged: beans.isEmpty
+                          ? null
+                          : (val) => setState(() => _beanIdFilter = val),
                     ),
                   ),
-              ],
+                  const SizedBox(width: AppSpacing.sm),
+                  _FavoritesFilterButton(
+                    selected: _favoritesOnly,
+                    onChanged: (value) =>
+                        setState(() => _favoritesOnly = value),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             Expanded(
@@ -317,6 +296,65 @@ class _RecipeSummaryCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FavoritesFilterButton extends StatelessWidget {
+  const new({required this.selected, required this.onChanged});
+
+  final bool selected;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final foreground = selected ? colors.accent : colors.inkSecondary;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Tooltip(
+        message: selected ? 'Show all recipes' : 'Show favorites only',
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: AppSpacing.minTapTarget,
+            minHeight: AppSpacing.minTapTarget,
+          ),
+          child: Material(
+            color: selected ? colors.accentSubtle : colors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: AppRadius.smAll,
+              side: AppRadius.hairlineSide(
+                selected ? colors.accent : colors.border,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => onChanged(!selected),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      selected ? Icons.star : Icons.star_outline,
+                      size: 18,
+                      color: foreground,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      'Favorites',
+                      style: textTheme.labelMedium?.copyWith(color: foreground),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -80,6 +80,18 @@ abstract final class AppTheme {
           side: AppRadius.hairlineSide(colors.border),
         ),
       ),
+      popupMenuTheme: PopupMenuThemeData(
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        color: colors.surface,
+        position: PopupMenuPosition.under,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.mdAll,
+          side: AppRadius.hairlineSide(colors.border),
+        ),
+        textStyle: textTheme.bodyMedium?.copyWith(color: colors.inkPrimary),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           elevation: 0,
@@ -185,6 +197,10 @@ abstract final class AppTheme {
           borderSide: AppRadius.hairlineSide(colors.border),
         ),
         enabledBorder: OutlineInputBorder(
+          borderRadius: AppRadius.smAll,
+          borderSide: AppRadius.hairlineSide(colors.border),
+        ),
+        disabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.smAll,
           borderSide: AppRadius.hairlineSide(colors.border),
         ),

@@ -34,6 +34,10 @@ class _EquipmentListScreenState extends ConsumerState<EquipmentListScreen> {
       appBar: AppBar(
         title: const Text('Equipment'),
         actions: [
+          ArchiveFilterButton(
+            showArchived: _showArchived,
+            onChanged: (value) => setState(() => _showArchived = value),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
             child: IconButton(
@@ -50,10 +54,7 @@ class _EquipmentListScreenState extends ConsumerState<EquipmentListScreen> {
           children: [
             _EquipmentFilterBar(
               selectedType: _selectedType,
-              showArchived: _showArchived,
               onTypeChanged: (type) => setState(() => _selectedType = type),
-              onShowArchivedChanged: (value) =>
-                  setState(() => _showArchived = value),
             ),
             const SizedBox(height: AppSpacing.lg),
             Expanded(
@@ -115,17 +116,10 @@ class _EquipmentListScreenState extends ConsumerState<EquipmentListScreen> {
 }
 
 class _EquipmentFilterBar extends StatelessWidget {
-  const new({
-    required this.selectedType,
-    required this.showArchived,
-    required this.onTypeChanged,
-    required this.onShowArchivedChanged,
-  });
+  const new({required this.selectedType, required this.onTypeChanged});
 
   final EquipmentType? selectedType;
-  final bool showArchived;
   final ValueChanged<EquipmentType?> onTypeChanged;
-  final ValueChanged<bool> onShowArchivedChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -153,11 +147,6 @@ class _EquipmentFilterBar extends StatelessWidget {
             onSelected: (_) =>
                 onTypeChanged(selectedType == type ? null : type),
           ),
-        FilterChip(
-          label: const Text('Show archived'),
-          selected: showArchived,
-          onSelected: onShowArchivedChanged,
-        ),
       ],
     );
   }
