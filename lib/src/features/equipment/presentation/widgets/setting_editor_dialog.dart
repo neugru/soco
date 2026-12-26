@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:soco/src/core/theme/theme.dart';
+import 'package:soco/src/core/widgets/widgets.dart';
 import 'package:soco/src/features/equipment/domain/equipment_setting.dart';
 
 /// Mutable form draft representing a custom equipment setting before save.
@@ -167,15 +168,14 @@ class _SettingEditorDialogState extends State<_SettingEditorDialog> {
                   },
                 ),
                 const SizedBox(height: AppSpacing.md),
-                DropdownButtonFormField<SettingValueType>(
-                  initialValue: _valueType,
-                  decoration: const InputDecoration(labelText: 'Value type'),
+                SocoSelectField<SettingValueType>(
+                  value: _valueType,
+                  labelText: 'Value type',
                   items: [
                     for (final type in SettingValueType.values)
-                      DropdownMenuItem(value: type, child: Text(type.label)),
+                      SocoSelectItem(value: type, label: type.label),
                   ],
                   onChanged: (value) {
-                    if (value == null) return;
                     setState(() {
                       _valueType = value;
                       _boolDefault = null;
@@ -213,33 +213,29 @@ class _SettingEditorDialogState extends State<_SettingEditorDialog> {
                 ],
                 const SizedBox(height: AppSpacing.md),
                 if (_valueType == SettingValueType.boolean)
-                  DropdownButtonFormField<String?>(
-                    initialValue: _boolDefault,
-                    decoration: const InputDecoration(
-                      labelText: 'Default value (optional)',
-                    ),
+                  SocoSelectField<String?>(
+                    value: _boolDefault,
+                    labelText: 'Default value (optional)',
                     items: const [
-                      DropdownMenuItem(child: Text('None')),
-                      DropdownMenuItem(value: 'true', child: Text('Yes')),
-                      DropdownMenuItem(value: 'false', child: Text('No')),
+                      SocoSelectItem<String?>(value: null, label: 'None'),
+                      SocoSelectItem<String?>(value: 'true', label: 'Yes'),
+                      SocoSelectItem<String?>(value: 'false', label: 'No'),
                     ],
                     onChanged: (val) => setState(() => _boolDefault = val),
                   )
                 else if (_valueType == SettingValueType.choice)
-                  DropdownButtonFormField<String?>(
-                    initialValue:
+                  SocoSelectField<String?>(
+                    value:
                         _parsedOptions().contains(
                           _defaultController.text.trim(),
                         )
                         ? _defaultController.text.trim()
                         : null,
-                    decoration: const InputDecoration(
-                      labelText: 'Default choice (optional)',
-                    ),
+                    labelText: 'Default choice (optional)',
                     items: [
-                      const DropdownMenuItem(child: Text('None')),
+                      const SocoSelectItem<String?>(value: null, label: 'None'),
                       for (final option in _parsedOptions())
-                        DropdownMenuItem(value: option, child: Text(option)),
+                        SocoSelectItem<String?>(value: option, label: option),
                     ],
                     onChanged: (val) {
                       setState(() {

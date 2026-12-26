@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:soco/src/app.dart';
 import 'package:soco/src/core/theme/theme.dart';
+import 'package:soco/src/core/widgets/widgets.dart';
 import 'package:soco/src/features/beans/domain/bean.dart';
 import 'package:soco/src/features/equipment/domain/equipment.dart';
 import 'package:soco/src/features/recipes/domain/recipe.dart';
@@ -71,7 +72,7 @@ void main() {
       expect(find.byType(ChoiceChip), findsNothing);
       expect(tester.takeException(), isNull);
 
-      final dropdownFinder = find.byType(DropdownButtonFormField<String?>);
+      final dropdownFinder = find.byType(SocoSelectField<String?>);
       final favoritesFinder = find.byTooltip('Show favorites only');
       expect(dropdownFinder, findsOneWidget);
       expect(favoritesFinder, findsOneWidget);

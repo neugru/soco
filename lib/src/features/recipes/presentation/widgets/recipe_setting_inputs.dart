@@ -123,30 +123,37 @@ class _SingleSettingInput extends StatelessWidget {
     switch (setting.valueType) {
       case SettingValueType.boolean:
         final current = (value == 'true' || value == 'false') ? value : null;
-        return DropdownButtonFormField<String?>(
-          initialValue: current,
-          decoration: InputDecoration(labelText: setting.name),
-          items: const [
-            DropdownMenuItem(child: Text('Not set')),
-            DropdownMenuItem(value: 'true', child: Text('Yes')),
-            DropdownMenuItem(value: 'false', child: Text('No')),
+        final textTheme = Theme.of(context).textTheme;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(setting.name, style: textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.xs),
+            SegmentedButton<String?>(
+              showSelectedIcon: false,
+              expandedInsets: EdgeInsets.zero,
+              segments: const [
+                ButtonSegment<String?>(value: null, label: Text('Not set')),
+                ButtonSegment<String?>(value: 'true', label: Text('Yes')),
+                ButtonSegment<String?>(value: 'false', label: Text('No')),
+              ],
+              selected: {current},
+              onSelectionChanged: (selection) => onChanged(selection.first),
+            ),
           ],
-          onChanged: onChanged,
         );
 
       case SettingValueType.choice:
         final options = setting.options;
         final current = options.contains(value) ? value : null;
-        return DropdownButtonFormField<String?>(
-          initialValue: current,
-          decoration: InputDecoration(
-            labelText: setting.name,
-            suffixText: unitSuffix,
-          ),
+        return SocoSelectField<String?>(
+          value: current,
+          labelText: setting.name,
+          suffixText: unitSuffix,
           items: [
-            const DropdownMenuItem(child: Text('Not set')),
+            const SocoSelectItem<String?>(value: null, label: 'Not set'),
             for (final option in options)
-              DropdownMenuItem(value: option, child: Text(option)),
+              SocoSelectItem<String?>(value: option, label: option),
           ],
           onChanged: onChanged,
         );

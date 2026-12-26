@@ -270,6 +270,7 @@ class SettingsScreen extends ConsumerWidget {
                     Text('Theme Mode', style: textTheme.titleSmall),
                     const SizedBox(height: AppSpacing.md),
                     SegmentedButton<ThemeMode>(
+                      showSelectedIcon: false,
                       segments: const [
                         ButtonSegment(
                           value: ThemeMode.system,

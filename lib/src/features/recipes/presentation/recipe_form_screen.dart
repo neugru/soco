@@ -332,6 +332,9 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
     final selectableBeans = allBeans
         .where((b) => !b.archived || b.id == _selectedBeanId)
         .toList();
+    final resolvedBeanId = selectableBeans.any((b) => b.id == _selectedBeanId)
+        ? _selectedBeanId
+        : null;
 
     final equipmentById = {
       for (final entry in allEquipment) entry.equipment.id: entry,
@@ -387,25 +390,23 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    DropdownButtonFormField<String?>(
-                      initialValue:
-                          selectableBeans.any((b) => b.id == _selectedBeanId)
-                          ? _selectedBeanId
-                          : null,
-                      decoration: const InputDecoration(
-                        labelText: 'Bean (optional)',
+                    SocoSelectField<String?>(
+                      key: ValueKey(
+                        'recipe-bean-field-${resolvedBeanId ?? 'none'}',
                       ),
+                      value: resolvedBeanId,
+                      labelText: 'Bean (optional)',
                       items: [
-                        const DropdownMenuItem(child: Text('No bean linked')),
+                        const SocoSelectItem<String?>(
+                          value: null,
+                          label: 'No bean linked',
+                        ),
                         for (final bean in selectableBeans)
-                          DropdownMenuItem(
+                          SocoSelectItem<String?>(
                             value: bean.id,
-                            child: Text(
-                              bean.archived
-                                  ? '${bean.displayLabel} (archived)'
-                                  : bean.displayLabel,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                            label: bean.archived
+                                ? '${bean.displayLabel} (archived)'
+                                : bean.displayLabel,
                           ),
                       ],
                       onChanged: (val) => setState(() => _selectedBeanId = val),

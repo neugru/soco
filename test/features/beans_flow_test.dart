@@ -72,4 +72,53 @@ void main() {
       expect(find.text('The Barn — Worka Sakaro'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'pre-selects bean when launching new recipe from beans after visiting '
+    'blank new recipe screen',
+    (tester) async {
+      tester.view.physicalSize = const Size(1000, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final store = InMemorySocoStore();
+      addTearDown(store.dispose);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: buildFakeRepositoryOverrides(store),
+          child: const SocoApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Open blank "New Recipe" first (stays mounted inside the shell stack).
+      await tester.tap(find.byTooltip('New recipe'));
+      await tester.pumpAndSettle();
+      expect(find.text('No bean linked'), findsOneWidget);
+
+      // Switch to Beans, create a bean, and open "New Recipe with these Beans".
+      await tester.tap(find.text('Beans'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add Bean'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Roaster'),
+        'Five Elephant',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Bean name'),
+        'Biftu Gudina',
+      );
+      await tester.tap(find.text('Save Bean'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('New Recipe with these Beans'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('New Recipe'), findsOneWidget);
+      expect(find.text('Five Elephant — Biftu Gudina'), findsOneWidget);
+    },
+  );
 }

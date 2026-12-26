@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soco/src/core/theme/theme.dart';
 import 'package:soco/src/core/widgets/error_state_view.dart';
 
 /// Exhaustively renders a Riverpod [AsyncValue] across loading, error, and
@@ -39,7 +40,11 @@ class AsyncValueWidget<T> extends StatelessWidget {
           Center(
             child: Semantics(
               label: 'Loading',
-              child: const CircularProgressIndicator.adaptive(),
+              child: const SizedBox(
+                width: AppSpacing.xl,
+                height: AppSpacing.xl,
+                child: CircularProgressIndicator(),
+              ),
             ),
           ),
       error: (error, _) =>

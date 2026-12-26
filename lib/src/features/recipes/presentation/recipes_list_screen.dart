@@ -105,32 +105,20 @@ class _RecipesListScreenState extends ConsumerState<RecipesListScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
-                    child: DropdownButtonFormField<String?>(
+                    child: SocoSelectField<String?>(
                       key: ValueKey(
                         'recipes-bean-filter-${resolvedBeanFilter ?? 'all'}',
                       ),
-                      initialValue: resolvedBeanFilter,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                          vertical: AppSpacing.md,
-                        ),
-                      ),
+                      value: resolvedBeanFilter,
                       items: [
-                        const DropdownMenuItem<String?>(
-                          child: Text(
-                            'All beans',
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                        const SocoSelectItem<String?>(
+                          value: null,
+                          label: 'All beans',
                         ),
                         for (final bean in beans)
-                          DropdownMenuItem<String?>(
+                          SocoSelectItem<String?>(
                             value: bean.id,
-                            child: Text(
-                              bean.displayLabel,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                            label: bean.displayLabel,
                           ),
                       ],
                       onChanged: beans.isEmpty

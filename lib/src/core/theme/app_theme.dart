@@ -44,8 +44,85 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: colors.background,
       textTheme: textTheme,
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
       hoverColor: colors.hoverOverlay,
-      focusColor: colors.focusRing.withValues(alpha: 0.14),
+      highlightColor: colors.hoverOverlay,
+      focusColor: colors.focusRing.withValues(alpha: 0.16),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: colors.accent,
+        selectionColor: colors.accentSubtle,
+        selectionHandleColor: colors.accent,
+      ),
+      scrollbarTheme: ScrollbarThemeData(
+        radius: Radius.zero,
+        thickness: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.dragged)) {
+            return AppSpacing.sm;
+          }
+          return AppSpacing.xs;
+        }),
+        crossAxisMargin: AppSpacing.xxs,
+        mainAxisMargin: AppSpacing.xs,
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.dragged) ||
+              states.contains(WidgetState.hovered)) {
+            return colors.borderStrong.withValues(alpha: 0.72);
+          }
+          return colors.inkTertiary.withValues(alpha: 0.48);
+        }),
+        trackColor: WidgetStatePropertyAll(colors.surfaceMuted),
+        trackBorderColor: WidgetStatePropertyAll(colors.border),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colors.accent,
+        strokeWidth: AppSpacing.xxs,
+        circularTrackColor: colors.border,
+        linearTrackColor: colors.surfaceMuted,
+        linearMinHeight: AppSpacing.xxs,
+      ),
+      tooltipTheme: TooltipThemeData(
+        constraints: const BoxConstraints(
+          minHeight: AppSpacing.xl + AppSpacing.xs,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        decoration: BoxDecoration(
+          color: colors.inkPrimary,
+          borderRadius: AppRadius.smAll,
+        ),
+        textStyle: textTheme.labelMedium?.copyWith(color: colors.surface),
+      ),
+      listTileTheme: ListTileThemeData(
+        minTileHeight: AppSpacing.minTapTarget,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.xs,
+        ),
+        iconColor: colors.inkSecondary,
+        textColor: colors.inkPrimary,
+        selectedColor: colors.accent,
+        selectedTileColor: colors.accentSubtle,
+        titleTextStyle: textTheme.titleSmall,
+        subtitleTextStyle: textTheme.bodySmall?.copyWith(
+          color: colors.inkSecondary,
+        ),
+      ),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          elevation: const WidgetStatePropertyAll(0),
+          shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          backgroundColor: WidgetStatePropertyAll(colors.surface),
+          side: WidgetStatePropertyAll(AppRadius.hairlineSide(colors.border)),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
+          ),
+        ),
+      ),
       dividerTheme: DividerThemeData(
         color: colors.border,
         thickness: AppRadius.hairline,
@@ -92,6 +169,95 @@ abstract final class AppTheme {
         ),
         textStyle: textTheme.bodyMedium?.copyWith(color: colors.inkPrimary),
       ),
+      datePickerTheme: DatePickerThemeData(
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: colors.surface,
+        dividerColor: colors.border,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.mdAll,
+          side: AppRadius.hairlineSide(colors.border),
+        ),
+        headerBackgroundColor: colors.surface,
+        headerForegroundColor: colors.inkPrimary,
+        subHeaderForegroundColor: colors.inkSecondary,
+        headerHelpStyle: textTheme.labelSmall?.copyWith(
+          color: colors.inkTertiary,
+        ),
+        headerHeadlineStyle: textTheme.headlineSmall?.copyWith(
+          fontFeatures: AppTypography.tabularFeatures,
+        ),
+        weekdayStyle: textTheme.labelMedium?.copyWith(
+          color: colors.inkTertiary,
+          fontFeatures: AppTypography.tabularFeatures,
+        ),
+        dayStyle: textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w500,
+          fontFeatures: AppTypography.tabularFeatures,
+        ),
+        yearStyle: textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w500,
+          fontFeatures: AppTypography.tabularFeatures,
+        ),
+        dayShape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: AppRadius.smAll),
+        ),
+        yearShape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: AppRadius.smAll),
+        ),
+        dayForegroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colors.inkTertiary;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return colors.onAccent;
+          }
+          return colors.inkPrimary;
+        }),
+        dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return colors.accent;
+          }
+          return null;
+        }),
+        todayForegroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return colors.onAccent;
+          }
+          return colors.accent;
+        }),
+        todayBackgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return colors.accent;
+          }
+          return Colors.transparent;
+        }),
+        todayBorder: AppRadius.hairlineSide(colors.accent),
+        yearForegroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colors.inkTertiary;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return colors.onAccent;
+          }
+          return colors.inkPrimary;
+        }),
+        yearBackgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return colors.accent;
+          }
+          return null;
+        }),
+        cancelButtonStyle: TextButton.styleFrom(
+          foregroundColor: colors.inkSecondary,
+          splashFactory: NoSplash.splashFactory,
+        ),
+        confirmButtonStyle: TextButton.styleFrom(
+          foregroundColor: colors.accent,
+          splashFactory: NoSplash.splashFactory,
+        ),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           elevation: 0,
@@ -104,6 +270,7 @@ abstract final class AppTheme {
           backgroundColor: colors.accent,
           foregroundColor: colors.onAccent,
           textStyle: textTheme.labelLarge,
+          splashFactory: NoSplash.splashFactory,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -118,6 +285,7 @@ abstract final class AppTheme {
           foregroundColor: colors.inkPrimary,
           side: AppRadius.hairlineSide(colors.border),
           textStyle: textTheme.labelLarge,
+          splashFactory: NoSplash.splashFactory,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -130,13 +298,46 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
           foregroundColor: colors.inkPrimary,
           textStyle: textTheme.labelLarge,
+          splashFactory: NoSplash.splashFactory,
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           minimumSize: minTarget,
           foregroundColor: colors.inkPrimary,
+          splashFactory: NoSplash.splashFactory,
         ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style:
+            SegmentedButton.styleFrom(
+              elevation: 0,
+              minimumSize: minTarget,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              backgroundColor: colors.surface,
+              foregroundColor: colors.inkSecondary,
+              selectedBackgroundColor: colors.accentSubtle,
+              selectedForegroundColor: colors.accent,
+              disabledBackgroundColor: colors.surfaceMuted,
+              disabledForegroundColor: colors.inkTertiary,
+              side: AppRadius.hairlineSide(colors.border),
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
+              textStyle: textTheme.labelMedium,
+              splashFactory: NoSplash.splashFactory,
+            ).copyWith(
+              iconColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.disabled)) {
+                  return colors.inkTertiary;
+                }
+                if (states.contains(WidgetState.selected)) {
+                  return colors.accent;
+                }
+                return colors.inkSecondary;
+              }),
+            ),
       ),
       chipTheme: ChipThemeData(
         elevation: 0,
@@ -222,6 +423,17 @@ abstract final class AppTheme {
         backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
         indicatorColor: colors.accentSubtle,
+        indicatorShape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
+        overlayColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.focused)) {
+            return colors.focusRing.withValues(alpha: 0.16);
+          }
+          if (states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.pressed)) {
+            return colors.hoverOverlay;
+          }
+          return Colors.transparent;
+        }),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
@@ -240,6 +452,7 @@ abstract final class AppTheme {
         elevation: 0,
         backgroundColor: colors.surface,
         indicatorColor: colors.accentSubtle,
+        indicatorShape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
         selectedIconTheme: IconThemeData(color: colors.accent),
         unselectedIconTheme: IconThemeData(color: colors.inkSecondary),
         selectedLabelTextStyle: textTheme.labelMedium?.copyWith(

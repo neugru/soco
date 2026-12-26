@@ -51,7 +51,10 @@ GoRouter appRouter(Ref ref) {
                     path: 'new',
                     builder: (context, state) {
                       final beanId = state.uri.queryParameters['beanId'];
-                      return RecipeFormScreen(initialBeanId: beanId);
+                      return RecipeFormScreen(
+                        key: ValueKey('recipe-new-${beanId ?? 'none'}'),
+                        initialBeanId: beanId,
+                      );
                     },
                   ),
                   GoRoute(
