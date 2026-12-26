@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:soco/src/core/theme/app_colors.dart';
 import 'package:soco/src/core/theme/app_radius.dart';
@@ -11,6 +12,24 @@ abstract final class AppTheme {
 
   /// Anodized graphite dark theme.
   static ThemeData dark() => _build(Brightness.dark, AppColorTokens.dark);
+
+  /// Edge-to-edge system bar icon/background styling matching [brightness] on
+  /// Android and iOS, even when the user overrides the OS theme in Settings.
+  static SystemUiOverlayStyle systemOverlayStyleFor(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+      systemStatusBarContrastEnforced: false,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness: isDark
+          ? Brightness.light
+          : Brightness.dark,
+      systemNavigationBarContrastEnforced: false,
+    );
+  }
 
   static ThemeData _build(Brightness brightness, AppColorTokens colors) {
     final colorScheme = ColorScheme(
@@ -134,6 +153,7 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         backgroundColor: colors.background,
         foregroundColor: colors.inkPrimary,
+        systemOverlayStyle: systemOverlayStyleFor(brightness),
         centerTitle: false,
         titleTextStyle: textTheme.titleLarge,
         shape: Border(bottom: AppRadius.hairlineSide(colors.border)),
