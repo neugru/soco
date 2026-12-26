@@ -1,7 +1,7 @@
 /// Compile-time application configuration injected via `--dart-define`.
 ///
-/// Never bundle a `service_role` key here; only the public Supabase `anon`
-/// key is permitted in client builds.
+/// Never bundle privileged server secret keys here; only the public Supabase
+/// `anon` key is permitted in client builds.
 abstract final class AppConfig {
   /// Public Supabase project URL (empty in local-only mode).
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
