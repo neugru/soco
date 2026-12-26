@@ -45,7 +45,7 @@ final class ThemeModeControllerProvider
 }
 
 String _$themeModeControllerHash() =>
-    r'd0849ff3c72feec058ac4c1932635464017de63f';
+    r'36531fc4160d4d954feabb868fd7ce84c5016f14';
 
 /// Controls the active [ThemeMode] across the application.
 
