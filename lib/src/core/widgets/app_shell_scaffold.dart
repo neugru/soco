@@ -61,30 +61,43 @@ class AppShellScaffold extends StatelessWidget {
                 children: [
                   SafeArea(
                     right: false,
-                    child: NavigationRail(
-                      selectedIndex: navigationShell.currentIndex,
-                      onDestinationSelected: _onSelectTab,
-                      labelType: NavigationRailLabelType.all,
-                      leading: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.lg,
-                        ),
-                        child: Text(
-                          'SOCO',
-                          style: AppTypography.microLabel(
-                            context,
-                            color: colors.inkPrimary,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SingleChildScrollView(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: IntrinsicHeight(
+                              child: NavigationRail(
+                                selectedIndex: navigationShell.currentIndex,
+                                onDestinationSelected: _onSelectTab,
+                                labelType: NavigationRailLabelType.all,
+                                leading: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: AppSpacing.lg,
+                                  ),
+                                  child: Text(
+                                    'SOCO',
+                                    style: AppTypography.microLabel(
+                                      context,
+                                      color: colors.inkPrimary,
+                                    ),
+                                  ),
+                                ),
+                                destinations: [
+                                  for (final tab in SocoNavTab.values)
+                                    NavigationRailDestination(
+                                      icon: Icon(tab.icon),
+                                      selectedIcon: Icon(tab.selectedIcon),
+                                      label: Text(tab.label),
+                                    ),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      destinations: [
-                        for (final tab in SocoNavTab.values)
-                          NavigationRailDestination(
-                            icon: Icon(tab.icon),
-                            selectedIcon: Icon(tab.selectedIcon),
-                            label: Text(tab.label),
-                          ),
-                      ],
+                        );
+                      },
                     ),
                   ),
                   VerticalDivider(
@@ -112,17 +125,21 @@ class AppShellScaffold extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(top: AppRadius.hairlineSide(colors.border)),
         ),
-        child: NavigationBar(
-          selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: _onSelectTab,
-          destinations: [
-            for (final tab in SocoNavTab.values)
-              NavigationDestination(
-                icon: Icon(tab.icon),
-                selectedIcon: Icon(tab.selectedIcon),
-                label: tab.label,
-              ),
-          ],
+        child: DefaultTextStyle.merge(
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          child: NavigationBar(
+            selectedIndex: navigationShell.currentIndex,
+            onDestinationSelected: _onSelectTab,
+            destinations: [
+              for (final tab in SocoNavTab.values)
+                NavigationDestination(
+                  icon: Icon(tab.icon),
+                  selectedIcon: Icon(tab.selectedIcon),
+                  label: tab.label,
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -33,44 +33,59 @@ class EmptyStateView extends StatelessWidget {
     final colors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: AppSpacing.xxxl,
-                height: AppSpacing.xxxl,
-                decoration: BoxDecoration(
-                  color: colors.surfaceMuted,
-                  borderRadius: AppRadius.mdAll,
-                  border: AppRadius.hairlineBorder(colors.border),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final minHeight = constraints.hasBoundedHeight
+            ? constraints.maxHeight
+            : 0.0;
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: minHeight),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: AppSpacing.xxxl,
+                        height: AppSpacing.xxxl,
+                        decoration: BoxDecoration(
+                          color: colors.surfaceMuted,
+                          borderRadius: AppRadius.mdAll,
+                          border: AppRadius.hairlineBorder(colors.border),
+                        ),
+                        child: Icon(icon, color: colors.inkSecondary),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(
+                        title,
+                        style: textTheme.titleMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        subtitle,
+                        style: textTheme.bodyMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      if (actionLabel != null && onAction != null) ...[
+                        const SizedBox(height: AppSpacing.xl),
+                        FilledButton(
+                          onPressed: onAction,
+                          child: Text(actionLabel!),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-                child: Icon(icon, color: colors.inkSecondary),
               ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                title,
-                style: textTheme.titleMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                subtitle,
-                style: textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              if (actionLabel != null && onAction != null) ...[
-                const SizedBox(height: AppSpacing.xl),
-                FilledButton(onPressed: onAction, child: Text(actionLabel!)),
-              ],
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

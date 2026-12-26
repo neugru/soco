@@ -455,6 +455,7 @@ abstract final class AppTheme {
           return Colors.transparent;
         }),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return IconThemeData(
@@ -465,6 +466,8 @@ abstract final class AppTheme {
           final isSelected = states.contains(WidgetState.selected);
           return textTheme.labelMedium?.copyWith(
             color: isSelected ? colors.accent : colors.inkSecondary,
+            letterSpacing: 0,
+            overflow: TextOverflow.ellipsis,
           );
         }),
       ),

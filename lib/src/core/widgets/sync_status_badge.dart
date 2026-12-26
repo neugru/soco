@@ -48,36 +48,39 @@ class SyncStatusBadge extends StatelessWidget {
 
     return Semantics(
       label: 'Sync status: $label',
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs,
-        ),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: AppRadius.pillAll,
-          border: AppRadius.hairlineBorder(borderColor),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: AppSpacing.sm,
-              height: AppSpacing.sm,
-              decoration: BoxDecoration(
-                color: dotColor,
-                shape: BoxShape.circle,
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs,
+          ),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: AppRadius.pillAll,
+            border: AppRadius.hairlineBorder(borderColor),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: AppSpacing.sm,
+                height: AppSpacing.sm,
+                decoration: BoxDecoration(
+                  color: dotColor,
+                  shape: BoxShape.circle,
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              label,
-              style: AppTypography.microLabel(
-                context,
-                color: colors.inkPrimary,
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                label,
+                style: AppTypography.microLabel(
+                  context,
+                  color: colors.inkPrimary,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

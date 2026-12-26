@@ -252,6 +252,10 @@ static void my_application_activate(GApplication* application) {
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   self->window = window;
   gtk_window_set_default_size(window, 1280, 720);
+  GdkGeometry geometry = {};
+  geometry.min_width = 360;
+  geometry.min_height = 560;
+  gtk_window_set_geometry_hints(window, nullptr, &geometry, GDK_HINT_MIN_SIZE);
   gtk_window_set_title(window, "Soco");
   gtk_style_context_add_class(gtk_widget_get_style_context(GTK_WIDGET(window)),
                               "soco-window");
