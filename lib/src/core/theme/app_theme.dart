@@ -129,14 +129,42 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         elevation: 0,
         pressElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        showCheckmark: false,
         backgroundColor: colors.surface,
         selectedColor: colors.accentSubtle,
+        secondarySelectedColor: colors.accentSubtle,
         disabledColor: colors.surfaceMuted,
-        labelStyle: textTheme.labelMedium,
+        iconTheme: IconThemeData(color: colors.inkSecondary, size: 16),
+        deleteIconColor: WidgetStateColor.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colors.inkTertiary;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return colors.accent;
+          }
+          return colors.inkSecondary;
+        }),
+        labelStyle: textTheme.labelMedium?.copyWith(
+          color: WidgetStateColor.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return colors.inkTertiary;
+            }
+            if (states.contains(WidgetState.selected)) {
+              return colors.accent;
+            }
+            return colors.inkSecondary;
+          }),
+        ),
         secondaryLabelStyle: textTheme.labelMedium?.copyWith(
           color: colors.accent,
         ),
-        side: AppRadius.hairlineSide(colors.border),
+        side: WidgetStateBorderSide.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return AppRadius.hairlineSide(colors.accent);
+          }
+          return AppRadius.hairlineSide(colors.border);
+        }),
         shape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,

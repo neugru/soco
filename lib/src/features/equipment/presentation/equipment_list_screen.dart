@@ -129,6 +129,8 @@ class _EquipmentFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
@@ -141,7 +143,11 @@ class _EquipmentFilterBar extends StatelessWidget {
         ),
         for (final type in EquipmentType.values)
           ChoiceChip(
-            avatar: Icon(type.icon, size: 16),
+            avatar: Icon(
+              type.icon,
+              size: 16,
+              color: selectedType == type ? colors.accent : colors.inkSecondary,
+            ),
             label: Text(type.label),
             selected: selectedType == type,
             onSelected: (_) =>

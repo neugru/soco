@@ -62,6 +62,7 @@ class _RecipesListScreenState extends ConsumerState<RecipesListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final recipesAsync = ref.watch(recipeDetailsListProvider);
     final beansAsync = ref.watch(beansListProvider(includeArchived: true));
     final beans = beansAsync.asData?.value ?? const <Bean>[];
@@ -114,6 +115,7 @@ class _RecipesListScreenState extends ConsumerState<RecipesListScreen> {
                   avatar: Icon(
                     _favoritesOnly ? Icons.star : Icons.star_outline,
                     size: 16,
+                    color: _favoritesOnly ? colors.accent : colors.inkSecondary,
                   ),
                   label: const Text('Favorites'),
                   selected: _favoritesOnly,
@@ -121,7 +123,13 @@ class _RecipesListScreenState extends ConsumerState<RecipesListScreen> {
                 ),
                 for (final type in EquipmentType.values)
                   ChoiceChip(
-                    avatar: Icon(type.icon, size: 16),
+                    avatar: Icon(
+                      type.icon,
+                      size: 16,
+                      color: _equipmentTypeFilter == type
+                          ? colors.accent
+                          : colors.inkSecondary,
+                    ),
                     label: Text(type.label),
                     selected: _equipmentTypeFilter == type,
                     onSelected: (_) => setState(

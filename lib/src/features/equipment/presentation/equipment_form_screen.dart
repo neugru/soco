@@ -222,6 +222,7 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
   }
 
   Widget _buildFormBody({required bool isEditing}) {
+    final colors = AppColors.of(context);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return SingleChildScrollView(
@@ -265,7 +266,13 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
                       children: [
                         for (final type in EquipmentType.values)
                           ChoiceChip(
-                            avatar: Icon(type.icon, size: 16),
+                            avatar: Icon(
+                              type.icon,
+                              size: 16,
+                              color: _type == type
+                                  ? colors.accent
+                                  : colors.inkSecondary,
+                            ),
                             label: Text(type.label),
                             selected: _type == type,
                             onSelected: (_) => setState(() => _type = type),
