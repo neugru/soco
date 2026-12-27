@@ -8,7 +8,7 @@ part of 'app_router.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Declarative URL-driven router for Soco.
+/// Declarative URL-driven router for soco.
 ///
 /// All parameters are encoded in route paths or query parameters; domain
 /// objects are never passed through `state.extra`.
@@ -16,7 +16,7 @@ part of 'app_router.dart';
 @ProviderFor(appRouter)
 final appRouterProvider = AppRouterProvider._();
 
-/// Declarative URL-driven router for Soco.
+/// Declarative URL-driven router for soco.
 ///
 /// All parameters are encoded in route paths or query parameters; domain
 /// objects are never passed through `state.extra`.
@@ -24,7 +24,7 @@ final appRouterProvider = AppRouterProvider._();
 final class AppRouterProvider
     extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
     with $Provider<GoRouter> {
-  /// Declarative URL-driven router for Soco.
+  /// Declarative URL-driven router for soco.
   ///
   /// All parameters are encoded in route paths or query parameters; domain
   /// objects are never passed through `state.extra`.

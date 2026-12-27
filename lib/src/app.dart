@@ -10,7 +10,7 @@ import 'package:soco/src/routing/app_router.dart';
 @visibleForTesting
 const Key linuxWindowClipKey = ValueKey<String>('linux-window-bottom-clip');
 
-/// Root widget for the Soco application.
+/// Root widget for the soco application.
 class SocoApp extends ConsumerWidget {
   /// Creates the root [SocoApp] widget.
   const new({super.key});
@@ -21,7 +21,7 @@ class SocoApp extends ConsumerWidget {
     final themeMode = ref.watch(themeModeControllerProvider);
 
     return MaterialApp.router(
-      title: 'Soco',
+      title: 'soco',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

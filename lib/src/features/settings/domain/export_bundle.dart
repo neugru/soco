@@ -132,7 +132,7 @@ abstract final class ExportBundleValidator {
       bundle = ExportBundle.fromJson(decoded);
     } on Object catch (error) {
       throw ImportFormatFailure(
-        'Export data does not match the Soco schema: $error',
+        'Export data does not match the soco schema: $error',
       );
     }
 

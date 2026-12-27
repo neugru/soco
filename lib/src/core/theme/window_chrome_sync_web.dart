@@ -40,7 +40,7 @@ bool get usesLinuxWindowRounding => false;
 void _noop() {}
 
 /// Synchronizes browser `<meta name="theme-color">` tags and document
-/// background with Soco's active [brightness].
+/// background with soco's active [brightness].
 Future<bool?> syncPlatformWindowChrome(Brightness brightness) async {
   final doc = _document;
   if (doc == null) return false;

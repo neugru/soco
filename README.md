@@ -1,6 +1,6 @@
-# Soco
+# soco
 
-**Soco** (*The Social Coffee app*) is an offline-first home barista app for managing coffee equipment with custom user-defined settings, coffee beans, and dial-in recipes across Android, iOS, Web, and Linux.
+**soco** (_The Social Coffee app_) is an offline-first home barista app for managing coffee equipment with custom user-defined settings, coffee beans, and dial-in recipes across Android, iOS, Web, and Linux.
 
 ## Stack
 

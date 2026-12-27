@@ -76,7 +76,7 @@ void main() {
 
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
-    expect(find.text('SOCO'), findsOneWidget);
+    expect(find.text('soco'), findsOneWidget);
 
     await tester.tap(
       find.descendant(

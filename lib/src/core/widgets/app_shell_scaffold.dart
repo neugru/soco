@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:soco/src/core/theme/theme.dart';
 import 'package:soco/src/core/widgets/web_config_notice.dart';
 
-/// Primary navigation destinations for the 4 core tabs in Soco.
+/// Primary navigation destinations for the 4 core tabs in soco.
 enum SocoNavTab {
   /// Recipes library tab.
   recipes('Recipes', Icons.menu_book_outlined, Icons.menu_book),
@@ -78,7 +78,7 @@ class AppShellScaffold extends StatelessWidget {
                                     vertical: AppSpacing.lg,
                                   ),
                                   child: Text(
-                                    'SOCO',
+                                    'soco',
                                     style: AppTypography.microLabel(
                                       context,
                                       color: colors.inkPrimary,

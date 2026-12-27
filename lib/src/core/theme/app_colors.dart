@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Semantic color tokens for Soco's Swiss / Industrial Minimal design system.
+/// Semantic color tokens for soco's Swiss / Industrial Minimal design system.
 ///
 /// Full-alpha text pairs meet WCAG AA (>= 4.5:1) and interactive control
 /// borders ([controlBorder]) and focus rings ([focusRing], [borderStrong])
@@ -216,7 +216,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   }
 }
 
-/// Convenience accessor for Soco's theme color tokens.
+/// Convenience accessor for soco's theme color tokens.
 abstract final class AppColors {
   /// Returns the active [AppColorTokens] for [context], falling back to the
   /// matching brightness preset if not registered on the theme.

@@ -19,7 +19,7 @@ class CompatibilityResult {
   final String? blockReason;
 }
 
-/// Pure domain validator enforcing Soco's recipe equipment compatibility rules:
+/// Pure domain validator enforcing soco's recipe equipment compatibility rules:
 ///
 /// - Exact duplicate `equipment.id` is always blocked.
 /// - `all_in_one` is mutually exclusive with every other item (including

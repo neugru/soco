@@ -5,7 +5,7 @@ import 'package:soco/src/core/widgets/widgets.dart';
 /// GDPR Privacy Policy (*Datenschutzerklärung*) and *Impressum* placeholder
 /// screen ready for legal copy before public release.
 class PrivacySettingsScreen extends StatelessWidget {
-  /// Renders legal policy placeholders and Soco's local-first privacy summary.
+  /// Renders legal policy placeholders and soco's local-first privacy summary.
   const new({super.key});
 
   @override
@@ -38,7 +38,7 @@ class PrivacySettingsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      '• Local-first by default: Soco works offline on mobile '
+                      '• Local-first by default: soco works offline on mobile '
                       'and desktop without requiring an account.\n'
                       '• Zero third-party analytics, ad SDKs, or behavioral '
                       'trackers.\n'

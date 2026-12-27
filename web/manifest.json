@@ -1,11 +1,11 @@
 {
-    "name": "Soco",
-    "short_name": "Soco",
+    "name": "soco",
+    "short_name": "soco",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F7F6F3",
     "theme_color": "#F7F6F3",
-    "description": "Soco — The Social Coffee app for home baristas.",
+    "description": "soco — The Social Coffee app for home baristas.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

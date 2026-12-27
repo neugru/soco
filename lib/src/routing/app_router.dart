@@ -19,7 +19,7 @@ import 'package:soco/src/features/settings/presentation/settings_screen.dart';
 
 part 'app_router.g.dart';
 
-/// Declarative URL-driven router for Soco.
+/// Declarative URL-driven router for soco.
 ///
 /// All parameters are encoded in route paths or query parameters; domain
 /// objects are never passed through `state.extra`.

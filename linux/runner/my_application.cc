@@ -442,7 +442,7 @@ static void apply_window_chrome_theme(MyApplication* self, gboolean is_dark) {
     g_autoptr(GError) error = nullptr;
     const gchar* css = is_dark ? kDarkChromeCss : kLightChromeCss;
     if (!gtk_css_provider_load_from_data(self->css_provider, css, -1, &error)) {
-      g_warning("Failed to apply Soco window chrome CSS: %s", error->message);
+      g_warning("Failed to apply soco window chrome CSS: %s", error->message);
     }
   }
 
@@ -532,7 +532,7 @@ static void my_application_activate(GApplication* application) {
   geometry.min_width = 360;
   geometry.min_height = 560;
   gtk_window_set_geometry_hints(window, nullptr, &geometry, GDK_HINT_MIN_SIZE);
-  gtk_window_set_title(window, "Soco");
+  gtk_window_set_title(window, "soco");
   gtk_style_context_add_class(gtk_widget_get_style_context(GTK_WIDGET(window)),
                               "soco-window");
   sync_unrounded_style_class(self);
@@ -543,7 +543,7 @@ static void my_application_activate(GApplication* application) {
 
   GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
   self->header_bar = header_bar;
-  gtk_header_bar_set_title(header_bar, "Soco");
+  gtk_header_bar_set_title(header_bar, "soco");
   gtk_header_bar_set_show_close_button(header_bar, TRUE);
   gtk_style_context_add_class(
       gtk_widget_get_style_context(GTK_WIDGET(header_bar)), "soco-headerbar");

@@ -38,7 +38,7 @@ class SettingsScreen extends ConsumerWidget {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Export Soco data (JSON)'),
+        title: const Text('Export soco data (JSON)'),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: SizedBox(
@@ -96,7 +96,7 @@ class SettingsScreen extends ConsumerWidget {
           FilledButton.icon(
             onPressed: () async {
               await SharePlus.instance.share(
-                ShareParams(text: jsonText, subject: 'Soco Export (JSON)'),
+                ShareParams(text: jsonText, subject: 'soco Export (JSON)'),
               );
             },
             icon: const Icon(Icons.share_outlined, size: 18),
@@ -267,7 +267,7 @@ class SettingsScreen extends ConsumerWidget {
       context: context,
       title: 'Confirm permanent wipe',
       message:
-          'Are you sure you want to permanently erase all local Soco data?',
+          'Are you sure you want to permanently erase all local soco data?',
       confirmLabel: 'Erase everything',
       isDestructive: true,
     );
@@ -484,7 +484,7 @@ class _PasteJsonImportDialogState extends State<_PasteJsonImportDialog> {
             controller: _controller,
             maxLines: 8,
             decoration: const InputDecoration(
-              labelText: 'Paste Soco JSON export',
+              labelText: 'Paste soco JSON export',
               hintText: '{"schema_version": 1, ...}',
             ),
           ),

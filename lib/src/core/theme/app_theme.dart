@@ -5,7 +5,7 @@ import 'package:soco/src/core/theme/app_radius.dart';
 import 'package:soco/src/core/theme/app_spacing.dart';
 import 'package:soco/src/core/theme/app_typography.dart';
 
-/// Builds Soco's light and dark [ThemeData] using design system tokens.
+/// Builds soco's light and dark [ThemeData] using design system tokens.
 abstract final class AppTheme {
   /// Crisp Swiss light theme.
   static ThemeData light() => _build(Brightness.light, AppColorTokens.light);

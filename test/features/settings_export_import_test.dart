@@ -38,7 +38,7 @@ void main() {
       // Export JSON dialog renders schema v1 output.
       await tester.tap(find.text('Export data (JSON)'));
       await tester.pumpAndSettle();
-      expect(find.text('Export Soco data (JSON)'), findsOneWidget);
+      expect(find.text('Export soco data (JSON)'), findsOneWidget);
       expect(find.textContaining('"schema_version": 1'), findsOneWidget);
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();

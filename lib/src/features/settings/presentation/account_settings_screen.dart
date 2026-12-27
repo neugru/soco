@@ -33,7 +33,7 @@ class AccountSettingsScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   configured
-                      ? 'You are currently using Soco locally without signing '
+                      ? 'You are currently using soco locally without signing '
                             'in. Cloud sync will become available once '
                             'authentication is enabled.'
                       : 'Supabase cloud credentials are not configured in this '

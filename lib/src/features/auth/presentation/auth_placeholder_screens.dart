@@ -44,7 +44,7 @@ class AuthPlaceholderScreen extends StatelessWidget {
                       ? 'Cloud account authentication is coming soon in a '
                             'subsequent release.'
                       : 'Supabase cloud credentials are not configured. '
-                            'Soco runs offline in local-only guest mode so you '
+                            'soco runs offline in local-only guest mode so you '
                             'can manage equipment, beans, and recipes without '
                             'an account.',
                   style: textTheme.bodyMedium,

@@ -7,7 +7,7 @@ import 'package:soco/src/core/domain/app_failure.dart';
 part 'equipment.freezed.dart';
 part 'equipment.g.dart';
 
-/// Supported equipment categories in Soco.
+/// Supported equipment categories in soco.
 enum EquipmentType {
   /// Dedicated espresso machine (paired optionally with a separate grinder).
   @JsonValue('espresso_machine')
