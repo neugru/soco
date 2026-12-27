@@ -29,6 +29,10 @@ abstract final class AppSpacing {
   /// Minimum interactive tap target dimension (48x48dp accessibility rule).
   static const double minTapTarget = 48;
 
+  /// Breakpoint switching list screens from single-column stack to 2-column
+  /// card grids.
+  static const double gridBreakpoint = 680;
+
   /// Breakpoint switching from bottom `NavigationBar` to side `NavigationRail`.
   static const double wideBreakpoint = 720;
 

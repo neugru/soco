@@ -143,133 +143,140 @@ class _SettingEditorDialogState extends State<_SettingEditorDialog> {
     final isEditing = widget.initial != null;
 
     return AlertDialog(
-      title: Text(isEditing ? 'Edit Custom Setting' : 'Add Custom Setting'),
-      content: SizedBox(
-        width: 440,
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Setting name',
-                    hintText: 'e.g. Grind Setting, Boiler Temp, Pre-infusion',
-                  ),
-                  textInputAction: TextInputAction.next,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Enter a setting name.';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: AppSpacing.md),
-                SocoSelectField<SettingValueType>(
-                  value: _valueType,
-                  labelText: 'Value type',
-                  items: [
-                    for (final type in SettingValueType.values)
-                      SocoSelectItem(value: type, label: type.label),
-                  ],
-                  onChanged: (value) {
-                    setState(() {
-                      _valueType = value;
-                      _boolDefault = null;
-                      _defaultController.clear();
-                    });
-                  },
-                ),
-                if (_valueType != SettingValueType.boolean) ...[
-                  const SizedBox(height: AppSpacing.md),
+      title: Text(isEditing ? 'Edit custom setting' : 'Add custom setting'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   TextFormField(
-                    controller: _unitController,
+                    controller: _nameController,
                     decoration: const InputDecoration(
-                      labelText: 'Unit (optional)',
-                      hintText: 'e.g. °C, bar, s, clicks, RPM',
+                      labelText: 'Setting name',
+                      hintText: 'e.g. Grind Setting, Boiler Temp, Pre-infusion',
                     ),
                     textInputAction: TextInputAction.next,
-                  ),
-                ],
-                if (_valueType == SettingValueType.choice) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  TextFormField(
-                    controller: _optionsController,
-                    decoration: const InputDecoration(
-                      labelText: 'Options (comma-separated)',
-                      hintText: 'e.g. Low, Medium, High',
-                    ),
-                    onChanged: (_) => setState(() {}),
-                    validator: (_) {
-                      if (_parsedOptions().isEmpty) {
-                        return 'Enter at least one option separated by commas.';
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Enter a setting name.';
                       }
                       return null;
                     },
                   ),
-                ],
-                const SizedBox(height: AppSpacing.md),
-                if (_valueType == SettingValueType.boolean)
-                  SocoSelectField<String?>(
-                    value: _boolDefault,
-                    labelText: 'Default value (optional)',
-                    items: const [
-                      SocoSelectItem<String?>(value: null, label: 'None'),
-                      SocoSelectItem<String?>(value: 'true', label: 'Yes'),
-                      SocoSelectItem<String?>(value: 'false', label: 'No'),
-                    ],
-                    onChanged: (val) => setState(() => _boolDefault = val),
-                  )
-                else if (_valueType == SettingValueType.choice)
-                  SocoSelectField<String?>(
-                    value:
-                        _parsedOptions().contains(
-                          _defaultController.text.trim(),
-                        )
-                        ? _defaultController.text.trim()
-                        : null,
-                    labelText: 'Default choice (optional)',
+                  const SizedBox(height: AppSpacing.md),
+                  SocoSelectField<SettingValueType>(
+                    value: _valueType,
+                    labelText: 'Value type',
                     items: [
-                      const SocoSelectItem<String?>(value: null, label: 'None'),
-                      for (final option in _parsedOptions())
-                        SocoSelectItem<String?>(value: option, label: option),
+                      for (final type in SettingValueType.values)
+                        SocoSelectItem(value: type, label: type.label),
                     ],
-                    onChanged: (val) {
+                    onChanged: (value) {
                       setState(() {
-                        _defaultController.text = val ?? '';
+                        _valueType = value;
+                        _boolDefault = null;
+                        _defaultController.clear();
                       });
                     },
-                  )
-                else
-                  TextFormField(
-                    controller: _defaultController,
-                    decoration: const InputDecoration(
-                      labelText: 'Default value (optional)',
-                      hintText: 'Pre-filled when attached to a recipe',
-                    ),
-                    keyboardType: switch (_valueType) {
-                      SettingValueType.number =>
-                        const TextInputType.numberWithOptions(decimal: true),
-                      SettingValueType.integer => TextInputType.number,
-                      _ => TextInputType.text,
-                    },
-                    validator: (value) {
-                      final tempSetting = EquipmentSetting(
-                        id: widget.id,
-                        equipmentId: 'draft',
-                        name: 'draft',
-                        valueType: _valueType,
-                        options: _parsedOptions(),
-                        createdAt: DateTime.utc(2026),
-                        updatedAt: DateTime.utc(2026),
-                      );
-                      return tempSetting.validateValueError(value);
-                    },
                   ),
-              ],
+                  if (_valueType != SettingValueType.boolean) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _unitController,
+                      decoration: const InputDecoration(
+                        labelText: 'Unit (optional)',
+                        hintText: 'e.g. °C, bar, s, clicks, RPM',
+                      ),
+                      textInputAction: TextInputAction.next,
+                    ),
+                  ],
+                  if (_valueType == SettingValueType.choice) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _optionsController,
+                      decoration: const InputDecoration(
+                        labelText: 'Options (comma-separated)',
+                        hintText: 'e.g. Low, Medium, High',
+                      ),
+                      onChanged: (_) => setState(() {}),
+                      validator: (_) {
+                        if (_parsedOptions().isEmpty) {
+                          return 'Enter at least one option separated by '
+                              'commas.';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.md),
+                  if (_valueType == SettingValueType.boolean)
+                    SocoSelectField<String?>(
+                      value: _boolDefault,
+                      labelText: 'Default value (optional)',
+                      items: const [
+                        SocoSelectItem<String?>(value: null, label: 'None'),
+                        SocoSelectItem<String?>(value: 'true', label: 'Yes'),
+                        SocoSelectItem<String?>(value: 'false', label: 'No'),
+                      ],
+                      onChanged: (val) => setState(() => _boolDefault = val),
+                    )
+                  else if (_valueType == SettingValueType.choice)
+                    SocoSelectField<String?>(
+                      value:
+                          _parsedOptions().contains(
+                            _defaultController.text.trim(),
+                          )
+                          ? _defaultController.text.trim()
+                          : null,
+                      labelText: 'Default choice (optional)',
+                      items: [
+                        const SocoSelectItem<String?>(
+                          value: null,
+                          label: 'None',
+                        ),
+                        for (final option in _parsedOptions())
+                          SocoSelectItem<String?>(value: option, label: option),
+                      ],
+                      onChanged: (val) {
+                        setState(() {
+                          _defaultController.text = val ?? '';
+                        });
+                      },
+                    )
+                  else
+                    TextFormField(
+                      controller: _defaultController,
+                      decoration: const InputDecoration(
+                        labelText: 'Default value (optional)',
+                        hintText: 'Pre-filled when attached to a recipe',
+                      ),
+                      keyboardType: switch (_valueType) {
+                        SettingValueType.number =>
+                          const TextInputType.numberWithOptions(decimal: true),
+                        SettingValueType.integer => TextInputType.number,
+                        _ => TextInputType.text,
+                      },
+                      validator: (value) {
+                        final tempSetting = EquipmentSetting(
+                          id: widget.id,
+                          equipmentId: 'draft',
+                          name: 'draft',
+                          valueType: _valueType,
+                          options: _parsedOptions(),
+                          createdAt: DateTime.utc(2026),
+                          updatedAt: DateTime.utc(2026),
+                        );
+                        return tempSetting.validateValueError(value);
+                      },
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -281,7 +288,7 @@ class _SettingEditorDialogState extends State<_SettingEditorDialog> {
         ),
         FilledButton(
           onPressed: _submit,
-          child: Text(isEditing ? 'Update Setting' : 'Add Setting'),
+          child: Text(isEditing ? 'Update setting' : 'Add setting'),
         ),
       ],
     );

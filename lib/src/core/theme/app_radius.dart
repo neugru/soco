@@ -26,6 +26,9 @@ abstract final class AppRadius {
   /// Emphasized focus/active border width (1.5px).
   static const double focusStroke = 1.5;
 
+  /// Border radius preset for compact status tags and micro-badges.
+  static final BorderRadius xsAll = BorderRadius.circular(xs);
+
   /// Border radius preset for small elements.
   static final BorderRadius smAll = BorderRadius.circular(sm);
 

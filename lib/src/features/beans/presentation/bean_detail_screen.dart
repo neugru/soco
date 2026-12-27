@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soco/src/core/domain/app_failure.dart';
 import 'package:soco/src/core/domain/units.dart';
 import 'package:soco/src/core/providers/repository_providers.dart';
 import 'package:soco/src/core/theme/theme.dart';
@@ -31,11 +32,20 @@ class BeanDetailScreen extends ConsumerWidget {
     Bean bean,
   ) async {
     final next = !bean.archived;
-    await ref.read(beanRepositoryProvider).setArchived(bean.id, archived: next);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(next ? 'Bean archived.' : 'Bean restored.')),
-      );
+    try {
+      await ref
+          .read(beanRepositoryProvider)
+          .setArchived(bean.id, archived: next);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(next ? 'Bean archived.' : 'Bean restored.')),
+        );
+      }
+    } on AppFailure catch (failure) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
     }
   }
 
@@ -55,9 +65,16 @@ class BeanDetailScreen extends ConsumerWidget {
     );
     if (!confirmed) return;
 
-    await ref.read(beanRepositoryProvider).softDelete(bean.id);
-    if (context.mounted) {
-      context.go('/beans');
+    try {
+      await ref.read(beanRepositoryProvider).softDelete(bean.id);
+      if (context.mounted) {
+        context.go('/beans');
+      }
+    } on AppFailure catch (failure) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
     }
   }
 
@@ -68,7 +85,9 @@ class BeanDetailScreen extends ConsumerWidget {
 
     return AsyncValueWidget<Bean?>(
       value: beanAsync,
+      loadingLabel: 'Loading bean...',
       errorMessage: 'Unable to load bean details.',
+      onRetry: () => ref.invalidate(beanDetailProvider(beanId)),
       data: (bean) {
         if (bean == null) {
           return Scaffold(
@@ -77,7 +96,7 @@ class BeanDetailScreen extends ConsumerWidget {
               icon: Icons.grain_outlined,
               title: 'Bean not found',
               subtitle: 'This coffee bean may have been deleted.',
-              actionLabel: 'Back to Beans',
+              actionLabel: 'Back to beans',
               onAction: () => context.go('/beans'),
             ),
           );
@@ -166,46 +185,65 @@ class BeanDetailScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          bean.roaster.toUpperCase(),
-                          style: AppTypography.microLabel(
-                            context,
+                          bean.roaster,
+                          style: textTheme.labelLarge?.copyWith(
                             color: colors.accent,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(bean.name, style: textTheme.headlineSmall),
                         const SizedBox(height: AppSpacing.lg),
-                        Wrap(
-                          spacing: AppSpacing.xl,
-                          runSpacing: AppSpacing.md,
-                          children: [
-                            _MetaField(
-                              label: 'ORIGIN',
-                              value: bean.origin ?? Units.emptyDash,
-                            ),
-                            _MetaField(
-                              label: 'PROCESS',
-                              value: bean.process ?? Units.emptyDash,
-                            ),
-                            _MetaField(
-                              label: 'ROAST LEVEL',
-                              value: bean.roastLevel ?? Units.emptyDash,
-                            ),
-                            _MetaField(
-                              label: 'ROAST DATE',
-                              value: bean.roastDate == null
-                                  ? Units.emptyDash
-                                  : dateFmt.format(bean.roastDate!.toLocal()),
-                              tabular: true,
-                            ),
-                            _MetaField(
-                              label: 'BAG WEIGHT',
-                              value:
-                                  Units.formatBagWeight(bean.weightG) ??
-                                  Units.emptyDash,
-                              tabular: true,
-                            ),
-                          ],
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            const gap = AppSpacing.lg;
+                            final columns = constraints.maxWidth >= 600
+                                ? 3
+                                : constraints.maxWidth >= 240
+                                ? 2
+                                : 1;
+                            final itemWidth =
+                                (constraints.maxWidth - gap * (columns - 1)) /
+                                columns;
+                            return Wrap(
+                              spacing: gap,
+                              runSpacing: AppSpacing.md,
+                              children: [
+                                _MetaField(
+                                  width: itemWidth,
+                                  label: 'ORIGIN',
+                                  value: bean.origin ?? Units.emptyDash,
+                                ),
+                                _MetaField(
+                                  width: itemWidth,
+                                  label: 'PROCESS',
+                                  value: bean.process ?? Units.emptyDash,
+                                ),
+                                _MetaField(
+                                  width: itemWidth,
+                                  label: 'ROAST LEVEL',
+                                  value: bean.roastLevel ?? Units.emptyDash,
+                                ),
+                                _MetaField(
+                                  width: itemWidth,
+                                  label: 'ROAST DATE',
+                                  value: bean.roastDate == null
+                                      ? Units.emptyDash
+                                      : dateFmt.format(
+                                          bean.roastDate!.toLocal(),
+                                        ),
+                                  tabular: true,
+                                ),
+                                _MetaField(
+                                  width: itemWidth,
+                                  label: 'BAG WEIGHT',
+                                  value:
+                                      Units.formatBagWeight(bean.weightG) ??
+                                      Units.emptyDash,
+                                  tabular: true,
+                                ),
+                              ],
+                            );
+                          },
                         ),
                         if (bean.notes != null &&
                             bean.notes!.trim().isNotEmpty) ...[
@@ -224,7 +262,7 @@ class BeanDetailScreen extends ConsumerWidget {
                           onPressed: () =>
                               context.go('/recipes/new?beanId=${bean.id}'),
                           icon: const Icon(Icons.add),
-                          label: const Text('New Recipe with these Beans'),
+                          label: const Text('New recipe with these beans'),
                         ),
                       ],
                     ),
@@ -237,7 +275,10 @@ class BeanDetailScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.sm),
                   AsyncValueWidget<List<Recipe>>(
                     value: recipesAsync,
+                    loadingLabel: 'Loading linked recipes...',
                     errorMessage: 'Unable to load linked recipes.',
+                    onRetry: () =>
+                        ref.invalidate(recipesForBeanProvider(beanId)),
                     data: (recipes) {
                       if (recipes.isEmpty) {
                         return HairlineCard(
@@ -280,8 +321,14 @@ class BeanDetailScreen extends ConsumerWidget {
 }
 
 class _MetaField extends StatelessWidget {
-  const new({required this.label, required this.value, this.tabular = false});
+  const new({
+    required this.width,
+    required this.label,
+    required this.value,
+    this.tabular = false,
+  });
 
+  final double width;
   final String label;
   final String value;
   final bool tabular;
@@ -290,7 +337,7 @@ class _MetaField extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return SizedBox(
-      width: 150,
+      width: width,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

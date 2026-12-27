@@ -279,54 +279,89 @@ abstract final class AppTheme {
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          elevation: 0,
-          minimumSize: minTarget,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
-          backgroundColor: colors.accent,
-          foregroundColor: colors.onAccent,
-          textStyle: textTheme.labelLarge,
-          splashFactory: NoSplash.splashFactory,
-        ),
+        style:
+            FilledButton.styleFrom(
+              elevation: 0,
+              minimumSize: minTarget,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.md,
+              ),
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
+              backgroundColor: colors.accent,
+              foregroundColor: colors.onAccent,
+              textStyle: textTheme.labelLarge,
+              splashFactory: NoSplash.splashFactory,
+            ).copyWith(
+              side: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.focused)) {
+                  return AppRadius.focusSide(colors.borderStrong);
+                }
+                return BorderSide.none;
+              }),
+            ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          elevation: 0,
-          minimumSize: minTarget,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
-          foregroundColor: colors.inkPrimary,
-          side: AppRadius.hairlineSide(colors.border),
-          textStyle: textTheme.labelLarge,
-          splashFactory: NoSplash.splashFactory,
-        ),
+        style:
+            OutlinedButton.styleFrom(
+              elevation: 0,
+              minimumSize: minTarget,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.md,
+              ),
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
+              foregroundColor: colors.inkPrimary,
+              side: AppRadius.hairlineSide(colors.controlBorder),
+              textStyle: textTheme.labelLarge,
+              splashFactory: NoSplash.splashFactory,
+            ).copyWith(
+              side: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.focused)) {
+                  return AppRadius.focusSide(colors.focusRing);
+                }
+                if (states.contains(WidgetState.disabled)) {
+                  return AppRadius.hairlineSide(colors.border);
+                }
+                return AppRadius.hairlineSide(colors.controlBorder);
+              }),
+            ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          minimumSize: minTarget,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
-          foregroundColor: colors.inkPrimary,
-          textStyle: textTheme.labelLarge,
-          splashFactory: NoSplash.splashFactory,
-        ),
+        style:
+            TextButton.styleFrom(
+              minimumSize: minTarget,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
+              foregroundColor: colors.inkPrimary,
+              textStyle: textTheme.labelLarge,
+              splashFactory: NoSplash.splashFactory,
+            ).copyWith(
+              side: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.focused)) {
+                  return AppRadius.focusSide(colors.focusRing);
+                }
+                return BorderSide.none;
+              }),
+            ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(
-          minimumSize: minTarget,
-          foregroundColor: colors.inkPrimary,
-          splashFactory: NoSplash.splashFactory,
-        ),
+        style:
+            IconButton.styleFrom(
+              minimumSize: minTarget,
+              foregroundColor: colors.inkPrimary,
+              splashFactory: NoSplash.splashFactory,
+            ).copyWith(
+              side: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.focused)) {
+                  return AppRadius.focusSide(colors.focusRing);
+                }
+                return BorderSide.none;
+              }),
+            ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style:
@@ -343,11 +378,17 @@ abstract final class AppTheme {
               selectedForegroundColor: colors.accent,
               disabledBackgroundColor: colors.surfaceMuted,
               disabledForegroundColor: colors.inkTertiary,
-              side: AppRadius.hairlineSide(colors.border),
+              side: AppRadius.hairlineSide(colors.controlBorder),
               shape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
               textStyle: textTheme.labelMedium,
               splashFactory: NoSplash.splashFactory,
             ).copyWith(
+              side: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.focused)) {
+                  return AppRadius.focusSide(colors.focusRing);
+                }
+                return AppRadius.hairlineSide(colors.controlBorder);
+              }),
               iconColor: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.disabled)) {
                   return colors.inkTertiary;
@@ -393,10 +434,13 @@ abstract final class AppTheme {
           color: colors.accent,
         ),
         side: WidgetStateBorderSide.resolveWith((states) {
+          if (states.contains(WidgetState.focused)) {
+            return AppRadius.focusSide(colors.focusRing);
+          }
           if (states.contains(WidgetState.selected)) {
             return AppRadius.hairlineSide(colors.accent);
           }
-          return AppRadius.hairlineSide(colors.border);
+          return AppRadius.hairlineSide(colors.controlBorder);
         }),
         shape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
         padding: const EdgeInsets.symmetric(
@@ -415,11 +459,11 @@ abstract final class AppTheme {
         hintStyle: textTheme.bodyMedium?.copyWith(color: colors.inkTertiary),
         border: OutlineInputBorder(
           borderRadius: AppRadius.smAll,
-          borderSide: AppRadius.hairlineSide(colors.border),
+          borderSide: AppRadius.hairlineSide(colors.controlBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.smAll,
-          borderSide: AppRadius.hairlineSide(colors.border),
+          borderSide: AppRadius.hairlineSide(colors.controlBorder),
         ),
         disabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.smAll,

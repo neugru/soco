@@ -101,7 +101,23 @@ void main() {
         );
         expect(
           segStyle.side?.resolve(const <WidgetState>{}),
-          AppRadius.hairlineSide(colors.border),
+          AppRadius.hairlineSide(colors.controlBorder),
+        );
+        expect(
+          segStyle.side?.resolve(const {WidgetState.focused}),
+          AppRadius.focusSide(colors.focusRing),
+        );
+        expect(
+          theme.filledButtonTheme.style?.side?.resolve(const {
+            WidgetState.focused,
+          }),
+          AppRadius.focusSide(colors.borderStrong),
+        );
+        expect(
+          theme.outlinedButtonTheme.style?.side?.resolve(const {
+            WidgetState.focused,
+          }),
+          AppRadius.focusSide(colors.focusRing),
         );
 
         // DatePicker.
@@ -167,6 +183,35 @@ void main() {
                 '${ratio.toStringAsFixed(2)}:1',
           );
         }
+
+        // WCAG 1.4.11 non-text contrast (>= 3.0:1) for control borders & focus.
+        final nonTextPairs = <(String, Color, Color)>[
+          ('controlBorder on surface', colors.controlBorder, colors.surface),
+          (
+            'controlBorder on background',
+            colors.controlBorder,
+            colors.background,
+          ),
+          (
+            'controlBorder on surfaceMuted',
+            colors.controlBorder,
+            colors.surfaceMuted,
+          ),
+          ('focusRing on surface', colors.focusRing, colors.surface),
+          ('focusRing on background', colors.focusRing, colors.background),
+          ('borderStrong on surface', colors.borderStrong, colors.surface),
+        ];
+
+        for (final (name, fg, bg) in nonTextPairs) {
+          final ratio = _contrastRatio(fg, bg);
+          expect(
+            ratio,
+            greaterThanOrEqualTo(3.0),
+            reason:
+                '$name non-text contrast in $label mode was '
+                '${ratio.toStringAsFixed(2)}:1',
+          );
+        }
       });
     }
   });
@@ -207,11 +252,11 @@ void main() {
                             ),
                             SocoSelectItem<String?>(
                               value: 'b1',
-                              label: 'The Barn — Worka Sakaro',
+                              label: 'The Barn · Worka Sakaro',
                             ),
                             SocoSelectItem<String?>(
                               value: 'b2',
-                              label: 'Five Elephant — Kenya AA',
+                              label: 'Five Elephant · Kenya AA',
                             ),
                           ],
                           validator: (v) =>
@@ -238,7 +283,7 @@ void main() {
 
           final itemFinder = find.widgetWithText(
             MenuItemButton,
-            'The Barn — Worka Sakaro',
+            'The Barn · Worka Sakaro',
           );
           expect(itemFinder, findsOneWidget);
           expect(tester.getSize(itemFinder).height, greaterThanOrEqualTo(48));
@@ -247,15 +292,35 @@ void main() {
           final checkIcon = tester.widget<Icon>(find.byIcon(Icons.check));
           expect(checkIcon.color, colors.accent);
 
-          // Select 'The Barn — Worka Sakaro'.
+          // Select 'The Barn · Worka Sakaro'.
           await tester.tap(itemFinder);
           await tester.pumpAndSettle();
 
           expect(selected, 'b1');
-          expect(find.text('The Barn — Worka Sakaro'), findsOneWidget);
+          expect(find.text('The Barn · Worka Sakaro'), findsOneWidget);
           expect(formKey.currentState!.validate(), isTrue);
           await tester.pumpAndSettle();
           expect(find.text('Select a coffee bean.'), findsNothing);
+
+          // Re-open via ArrowDown, traverse without closing, and close via Esc.
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+          await tester.pumpAndSettle();
+          expect(
+            find.widgetWithText(MenuItemButton, 'Five Elephant · Kenya AA'),
+            findsOneWidget,
+          );
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+          await tester.pumpAndSettle();
+          expect(
+            find.widgetWithText(MenuItemButton, 'Five Elephant · Kenya AA'),
+            findsOneWidget,
+          );
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+          expect(
+            find.widgetWithText(MenuItemButton, 'Five Elephant · Kenya AA'),
+            findsNothing,
+          );
 
           // Re-open via ArrowDown and select nullable 'No bean linked'.
           await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
@@ -315,7 +380,7 @@ void main() {
         ]);
         await tester.pumpAndSettle();
 
-        expect(find.text('Five Elephant — Biftu Gudina'), findsOneWidget);
+        expect(find.text('Five Elephant · Biftu Gudina'), findsOneWidget);
       },
     );
   });
@@ -438,7 +503,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Select Roast Date (optional)'));
+        await tester.tap(find.text('Select roast date (optional)'));
         await tester.pumpAndSettle();
         expect(find.byType(DatePickerDialog), findsOneWidget);
         await tester.tap(
@@ -449,19 +514,41 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // AsyncValueWidget loading renders CircularProgressIndicator.
+        // AsyncValueWidget loading renders CircularProgressIndicator + label.
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.light(),
             home: Scaffold(
               body: AsyncValueWidget<int>(
                 value: const AsyncLoading<int>(),
+                loadingLabel: 'Loading recipes...',
                 data: (_) => const SizedBox.shrink(),
               ),
             ),
           ),
         );
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(find.text('Loading recipes...'), findsOneWidget);
+
+        // Under reduced motion, replaces spinning indicator with static icon.
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: MediaQuery(
+              data: const MediaQueryData(disableAnimations: true),
+              child: Scaffold(
+                body: AsyncValueWidget<int>(
+                  value: const AsyncLoading<int>(),
+                  loadingLabel: 'Loading recipes...',
+                  data: (_) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.byIcon(Icons.hourglass_empty), findsOneWidget);
+        expect(find.text('Loading recipes...'), findsOneWidget);
       },
     );
   });

@@ -65,16 +65,22 @@ class RecipeExtraFieldsEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('EXTRA DETAILS', style: AppTypography.microLabel(context)),
-            OutlinedButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add Field'),
-            ),
-          ],
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              Text('EXTRA DETAILS', style: AppTypography.microLabel(context)),
+              OutlinedButton.icon(
+                onPressed: onAdd,
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('Add field'),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         if (fields.isEmpty)
@@ -91,83 +97,101 @@ class RecipeExtraFieldsEditor extends StatelessWidget {
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              key: ValueKey('extra-label-${fields[i].id}'),
-                              initialValue: fields[i].label,
-                              decoration: const InputDecoration(
-                                labelText: 'Label',
-                                hintText: 'e.g. WDT, Paper filter, Bloom',
-                              ),
-                              onChanged: (v) {
-                                fields[i].label = v;
-                                onChanged();
-                              },
-                              validator: (v) {
-                                final hasVal = fields[i].value
-                                    .trim()
-                                    .isNotEmpty;
-                                if (hasVal && (v == null || v.trim().isEmpty)) {
-                                  return 'Enter a label.';
-                                }
-                                return null;
-                              },
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final labelField = TextFormField(
+                            key: ValueKey('extra-label-${fields[i].id}'),
+                            initialValue: fields[i].label,
+                            decoration: const InputDecoration(
+                              labelText: 'Label',
+                              hintText: 'e.g. WDT, Paper filter, Bloom',
                             ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: TextFormField(
-                              key: ValueKey('extra-value-${fields[i].id}'),
-                              initialValue: fields[i].value,
-                              decoration: const InputDecoration(
-                                labelText: 'Value',
-                                hintText: 'e.g. Yes, Bottom, 45g / 30s',
-                              ),
-                              onChanged: (v) {
-                                fields[i].value = v;
-                                onChanged();
-                              },
-                              validator: (v) {
-                                final hasLabel = fields[i].label
-                                    .trim()
-                                    .isNotEmpty;
-                                if (hasLabel &&
-                                    (v == null || v.trim().isEmpty)) {
-                                  return 'Enter a value.';
-                                }
-                                return null;
-                              },
+                            textInputAction: TextInputAction.next,
+                            onChanged: (v) {
+                              fields[i].label = v;
+                              onChanged();
+                            },
+                            validator: (v) {
+                              final hasVal = fields[i].value.trim().isNotEmpty;
+                              if (hasVal && (v == null || v.trim().isEmpty)) {
+                                return 'Enter a label.';
+                              }
+                              return null;
+                            },
+                          );
+                          final valueField = TextFormField(
+                            key: ValueKey('extra-value-${fields[i].id}'),
+                            initialValue: fields[i].value,
+                            decoration: const InputDecoration(
+                              labelText: 'Value',
+                              hintText: 'e.g. Yes, Bottom, 45g / 30s',
                             ),
-                          ),
-                        ],
+                            textInputAction: TextInputAction.done,
+                            onChanged: (v) {
+                              fields[i].value = v;
+                              onChanged();
+                            },
+                            validator: (v) {
+                              final hasLabel = fields[i].label
+                                  .trim()
+                                  .isNotEmpty;
+                              if (hasLabel && (v == null || v.trim().isEmpty)) {
+                                return 'Enter a value.';
+                              }
+                              return null;
+                            },
+                          );
+
+                          if (constraints.maxWidth < 420) {
+                            return Column(
+                              children: [
+                                labelField,
+                                const SizedBox(height: AppSpacing.sm),
+                                valueField,
+                              ],
+                            );
+                          }
+
+                          return Row(
+                            children: [
+                              Expanded(child: labelField),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(child: valueField),
+                            ],
+                          );
+                        },
                       ),
                       const SizedBox(height: AppSpacing.xs),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          IconButton(
-                            onPressed: i > 0 ? () => onMoveUp(i) : null,
-                            tooltip: 'Move field up',
-                            icon: const Icon(Icons.arrow_upward),
-                          ),
-                          IconButton(
-                            onPressed: i < fields.length - 1
-                                ? () => onMoveDown(i)
-                                : null,
-                            tooltip: 'Move field down',
-                            icon: const Icon(Icons.arrow_downward),
-                          ),
-                          IconButton(
-                            onPressed: () => onRemove(i),
-                            tooltip: 'Remove extra field',
-                            icon: Icon(
-                              Icons.delete_outline,
-                              color: colors.danger,
+                      SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          children: [
+                            IconButton(
+                              onPressed: i > 0 ? () => onMoveUp(i) : null,
+                              tooltip: 'Move field up',
+                              icon: const Icon(Icons.arrow_upward),
                             ),
-                          ),
-                        ],
+                            IconButton(
+                              onPressed: i < fields.length - 1
+                                  ? () => onMoveDown(i)
+                                  : null,
+                              tooltip: 'Move field down',
+                              icon: const Icon(Icons.arrow_downward),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            IconButton(
+                              onPressed: () => onRemove(i),
+                              tooltip: 'Remove extra field',
+                              icon: Icon(
+                                Icons.delete_outline,
+                                color: colors.danger,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

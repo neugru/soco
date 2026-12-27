@@ -49,24 +49,29 @@ void main() {
         ),
       );
 
-      // Inline helper prose is omitted; compact '?' info tooltip is present.
+      // Inline helper prose is omitted; focusable '?' help IconButton exists.
       expect(find.textContaining('Choose either one All-in-One'), findsNothing);
-      expect(find.byIcon(Icons.help_outline), findsOneWidget);
+      expect(
+        find.widgetWithIcon(IconButton, Icons.help_outline),
+        findsOneWidget,
+      );
 
       // Attach Espresso Machine -> blocks Brewer & All-in-One, allows Grinder.
       await tester.tap(find.text('Lelit Mara X'));
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Unavailable — Espresso Machine already selected.'),
+        find.text('Unavailable: Espresso Machine already selected.'),
         findsOneWidget,
       );
       expect(
         find.text(
-          'Unavailable — All-in-One cannot be combined with other equipment.',
+          'Unavailable: All-in-One cannot be combined with other equipment.',
         ),
         findsOneWidget,
       );
+      // Blocked rows stay at full alpha (no Opacity dimming) for AA contrast.
+      expect(find.byType(Opacity), findsNothing);
 
       // Tapping blocked Brewer does not attach it.
       await tester.tap(find.text('Hario V60'));
@@ -78,7 +83,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(selected.map((e) => e.id), ['e1', 'g1']);
       expect(
-        find.text('Unavailable — Grinder already selected.'),
+        find.text('Unavailable: Grinder already selected.'),
         findsOneWidget,
       );
 
@@ -92,7 +97,7 @@ void main() {
 
       expect(selected.map((e) => e.id), ['a1']);
       expect(
-        find.text('Unavailable — All-in-One already selected.'),
+        find.text('Unavailable: All-in-One already selected.'),
         findsNWidgets(4),
       );
     },

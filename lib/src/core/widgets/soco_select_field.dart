@@ -74,6 +74,7 @@ class _SocoSelectFieldState<T> extends FormFieldState<T> {
   final _menuController = MenuController();
   final _focusNode = FocusNode();
   final GlobalKey _anchorKey = GlobalKey();
+  final List<FocusNode> _itemFocusNodes = <FocusNode>[];
   double? _menuWidth;
   bool _isHovered = false;
 
@@ -84,8 +85,17 @@ class _SocoSelectFieldState<T> extends FormFieldState<T> {
       widget.onChanged != null && widget.items.any((item) => item.enabled);
 
   @override
+  void initState() {
+    super.initState();
+    _syncItemFocusNodes();
+  }
+
+  @override
   void didUpdateWidget(SocoSelectField<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.items.length != oldWidget.items.length) {
+      _syncItemFocusNodes();
+    }
     if (widget.value != oldWidget.value) {
       setValue(widget.value);
     }
@@ -93,8 +103,20 @@ class _SocoSelectFieldState<T> extends FormFieldState<T> {
 
   @override
   void dispose() {
+    for (final node in _itemFocusNodes) {
+      node.dispose();
+    }
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _syncItemFocusNodes() {
+    while (_itemFocusNodes.length < widget.items.length) {
+      _itemFocusNodes.add(FocusNode());
+    }
+    while (_itemFocusNodes.length > widget.items.length) {
+      _itemFocusNodes.removeLast().dispose();
+    }
   }
 
   void _toggleMenu() {
@@ -106,7 +128,7 @@ class _SocoSelectFieldState<T> extends FormFieldState<T> {
     }
   }
 
-  void _openMenu() {
+  void _openMenu({bool focusItem = false}) {
     if (!_isInteractive) return;
     final box = _anchorKey.currentContext?.findRenderObject() as RenderBox?;
     if (box != null && box.hasSize) {
@@ -115,6 +137,29 @@ class _SocoSelectFieldState<T> extends FormFieldState<T> {
     _focusNode.requestFocus();
     _menuController.open();
     setState(() {});
+    if (focusItem) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _menuController.isOpen) {
+          _focusInitialMenuItem();
+        }
+      });
+    }
+  }
+
+  void _focusInitialMenuItem() {
+    var targetIndex = -1;
+    for (var i = 0; i < widget.items.length; i++) {
+      if (widget.items[i].enabled && widget.items[i].value == value) {
+        targetIndex = i;
+        break;
+      }
+    }
+    if (targetIndex == -1) {
+      targetIndex = widget.items.indexWhere((item) => item.enabled);
+    }
+    if (targetIndex >= 0 && targetIndex < _itemFocusNodes.length) {
+      _itemFocusNodes[targetIndex].requestFocus();
+    }
   }
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
@@ -122,14 +167,25 @@ class _SocoSelectFieldState<T> extends FormFieldState<T> {
       return KeyEventResult.ignored;
     }
     final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.space ||
-        key == LogicalKeyboardKey.arrowDown ||
+    if (key == LogicalKeyboardKey.escape && _menuController.isOpen) {
+      _menuController.close();
+      _focusNode.requestFocus();
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowDown ||
         key == LogicalKeyboardKey.arrowUp) {
+      if (_menuController.isOpen) {
+        _focusInitialMenuItem();
+      } else {
+        _openMenu(focusItem: true);
+      }
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) {
       if (_menuController.isOpen) {
         _menuController.close();
       } else {
-        _openMenu();
+        _openMenu(focusItem: true);
       }
       return KeyEventResult.handled;
     }
@@ -197,10 +253,11 @@ class _SocoSelectFieldState<T> extends FormFieldState<T> {
       onOpen: () => setState(() {}),
       onClose: () => setState(() {}),
       menuChildren: [
-        for (final option in widget.items)
+        for (var i = 0; i < widget.items.length; i++)
           _buildMenuItem(
-            option: option,
-            isSelected: option.value == value,
+            option: widget.items[i],
+            focusNode: _itemFocusNodes[i],
+            isSelected: widget.items[i].value == value,
             colors: colors,
             textTheme: textTheme,
           ),
@@ -289,15 +346,18 @@ class _SocoSelectFieldState<T> extends FormFieldState<T> {
 
   Widget _buildMenuItem({
     required SocoSelectItem<T> option,
+    required FocusNode focusNode,
     required bool isSelected,
     required AppColorTokens colors,
     required TextTheme textTheme,
   }) {
     return MenuItemButton(
+      focusNode: focusNode,
       onPressed: option.enabled
           ? () {
               didChange(option.value);
               widget.onChanged?.call(option.value);
+              _focusNode.requestFocus();
             }
           : null,
       style: ButtonStyle(

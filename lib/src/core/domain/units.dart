@@ -2,7 +2,7 @@
 /// metrics (grams, seconds, and brew ratios).
 abstract final class Units {
   /// Placeholder rendered when a nullable metric is unset.
-  static const String emptyDash = '—';
+  static const String emptyDash = '-';
 
   /// Calculates the brew ratio (`yieldG / doseG`) when both [doseG] and
   /// [yieldG] are present and strictly positive; otherwise returns `null`.

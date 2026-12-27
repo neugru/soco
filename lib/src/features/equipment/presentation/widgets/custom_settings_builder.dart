@@ -44,16 +44,22 @@ class CustomSettingsBuilder extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('CUSTOM SETTINGS', style: AppTypography.microLabel(context)),
-            OutlinedButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add Setting'),
-            ),
-          ],
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              Text('CUSTOM SETTINGS', style: AppTypography.microLabel(context)),
+              OutlinedButton.icon(
+                onPressed: onAdd,
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('Add setting'),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         if (settings.isEmpty)
@@ -122,44 +128,73 @@ class _SettingDraftTile extends StatelessWidget {
           'Default: ${draft.defaultValue}',
     ];
 
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(draft.name, style: textTheme.titleSmall),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(parts.join(' · '), style: textTheme.bodySmall),
+      ],
+    );
+
+    final actionButtons = <Widget>[
+      IconButton(
+        onPressed: canMoveUp ? onMoveUp : null,
+        tooltip: 'Move ${draft.name} up',
+        icon: const Icon(Icons.arrow_upward),
+      ),
+      IconButton(
+        onPressed: canMoveDown ? onMoveDown : null,
+        tooltip: 'Move ${draft.name} down',
+        icon: const Icon(Icons.arrow_downward),
+      ),
+      IconButton(
+        onPressed: onEdit,
+        tooltip: 'Edit ${draft.name}',
+        icon: const Icon(Icons.edit_outlined),
+      ),
+      const SizedBox(width: AppSpacing.xs),
+      IconButton(
+        onPressed: onRemove,
+        tooltip: 'Remove ${draft.name}',
+        icon: Icon(Icons.delete_outline, color: colors.danger),
+      ),
+    ];
+
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 480) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(draft.name, style: textTheme.titleSmall),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(parts.join(' · '), style: textTheme.bodySmall),
+                details,
+                const SizedBox(height: AppSpacing.xs),
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: actionButtons,
+                  ),
+                ),
               ],
-            ),
-          ),
-          IconButton(
-            onPressed: canMoveUp ? onMoveUp : null,
-            tooltip: 'Move ${draft.name} up',
-            icon: const Icon(Icons.arrow_upward),
-          ),
-          IconButton(
-            onPressed: canMoveDown ? onMoveDown : null,
-            tooltip: 'Move ${draft.name} down',
-            icon: const Icon(Icons.arrow_downward),
-          ),
-          IconButton(
-            onPressed: onEdit,
-            tooltip: 'Edit ${draft.name}',
-            icon: const Icon(Icons.edit_outlined),
-          ),
-          IconButton(
-            onPressed: onRemove,
-            tooltip: 'Remove ${draft.name}',
-            icon: Icon(Icons.delete_outline, color: colors.danger),
-          ),
-        ],
+            );
+          }
+
+          return Row(
+            children: [
+              Expanded(child: details),
+              const SizedBox(width: AppSpacing.md),
+              Wrap(spacing: AppSpacing.xs, children: actionButtons),
+            ],
+          );
+        },
       ),
     );
   }

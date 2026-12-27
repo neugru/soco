@@ -92,7 +92,7 @@ void main() {
       expect(inactiveMaterial.color, AppColorTokens.light.surface);
       expect(
         (inactiveMaterial.shape! as RoundedRectangleBorder).side,
-        AppRadius.hairlineSide(AppColorTokens.light.border),
+        AppRadius.hairlineSide(AppColorTokens.light.controlBorder),
       );
       expect(
         find.descendant(
@@ -136,7 +136,7 @@ void main() {
 
       await tester.tap(dropdownFinder);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('The Barn — Worka Sakaro').last);
+      await tester.tap(find.text('The Barn · Worka Sakaro').last);
       await tester.pumpAndSettle();
 
       expect(find.text('Morning Espresso'), findsNothing);

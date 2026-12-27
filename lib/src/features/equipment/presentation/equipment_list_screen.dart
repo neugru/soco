@@ -60,6 +60,7 @@ class _EquipmentListScreenState extends ConsumerState<EquipmentListScreen> {
             Expanded(
               child: AsyncValueWidget<List<EquipmentWithSettings>>(
                 value: asyncItems,
+                loadingLabel: 'Loading equipment...',
                 errorMessage: 'Unable to load equipment.',
                 onRetry: () => ref.invalidate(
                   equipmentListWithSettingsProvider(
@@ -84,24 +85,75 @@ class _EquipmentListScreenState extends ConsumerState<EquipmentListScreen> {
                                 'define only the custom settings you use.'
                           : 'Try selecting another type filter or showing '
                                 'archived equipment.',
-                      actionLabel: items.isEmpty ? 'Add Equipment' : null,
+                      actionLabel: items.isEmpty ? 'Add equipment' : null,
                       onAction: items.isEmpty
                           ? () => context.go('/equipment/new')
                           : null,
                     );
                   }
 
-                  return ListView.separated(
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.md),
-                    itemBuilder: (context, index) {
-                      final entry = filtered[index];
-                      return _EquipmentCard(
-                        entry: entry,
-                        accentColor: colors.accent,
-                        onTap: () =>
-                            context.go('/equipment/${entry.equipment.id}'),
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      final useGrid =
+                          constraints.maxWidth >= AppSpacing.gridBreakpoint;
+                      if (!useGrid) {
+                        return ListView.separated(
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: AppSpacing.md),
+                          itemBuilder: (context, index) {
+                            final entry = filtered[index];
+                            return _EquipmentCard(
+                              entry: entry,
+                              accentColor: colors.accent,
+                              onTap: () => context.go(
+                                '/equipment/${entry.equipment.id}',
+                              ),
+                            );
+                          },
+                        );
+                      }
+
+                      final rowCount = (filtered.length + 1) ~/ 2;
+                      return ListView.separated(
+                        itemCount: rowCount,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: AppSpacing.md),
+                        itemBuilder: (context, rowIndex) {
+                          final left = filtered[rowIndex * 2];
+                          final rightIndex = rowIndex * 2 + 1;
+                          final right = rightIndex < filtered.length
+                              ? filtered[rightIndex]
+                              : null;
+                          return IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: _EquipmentCard(
+                                    entry: left,
+                                    accentColor: colors.accent,
+                                    onTap: () => context.go(
+                                      '/equipment/${left.equipment.id}',
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: right == null
+                                      ? const SizedBox.shrink()
+                                      : _EquipmentCard(
+                                          entry: right,
+                                          accentColor: colors.accent,
+                                          onTap: () => context.go(
+                                            '/equipment/${right.equipment.id}',
+                                          ),
+                                        ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       );
                     },
                   );
@@ -182,7 +234,6 @@ class _EquipmentCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.surfaceMuted,
               borderRadius: AppRadius.smAll,
-              border: AppRadius.hairlineBorder(colors.border),
             ),
             child: Icon(eq.type.icon, color: colors.inkPrimary),
           ),

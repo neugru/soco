@@ -26,7 +26,7 @@ void main() {
 
       await tester.tap(find.text('Beans'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Add Bean'));
+      await tester.tap(find.text('Add bean'));
       await tester.pumpAndSettle();
 
       await tester.enterText(
@@ -45,7 +45,7 @@ void main() {
         find.widgetWithText(TextFormField, 'Bag weight (g)'),
         '250',
       );
-      await tester.tap(find.text('Save Bean'));
+      await tester.tap(find.text('Save bean'));
       await tester.pumpAndSettle();
 
       expect(find.text('Worka Sakaro'), findsWidgets);
@@ -62,14 +62,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Worka Sakaro'), findsOneWidget);
 
-      // Open detail and trigger "New Recipe with these Beans".
+      // Open detail and trigger "New recipe with these beans".
       await tester.tap(find.text('Worka Sakaro'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('New Recipe with these Beans'));
+      await tester.tap(find.text('New recipe with these beans'));
       await tester.pumpAndSettle();
 
-      expect(find.text('New Recipe'), findsOneWidget);
-      expect(find.text('The Barn — Worka Sakaro'), findsOneWidget);
+      expect(find.text('New recipe'), findsOneWidget);
+      expect(find.text('The Barn · Worka Sakaro'), findsOneWidget);
     },
   );
 
@@ -97,10 +97,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('No bean linked'), findsOneWidget);
 
-      // Switch to Beans, create a bean, and open "New Recipe with these Beans".
+      // Switch to Beans, create a bean, and open "New recipe with these beans".
       await tester.tap(find.text('Beans'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Add Bean'));
+      await tester.tap(find.text('Add bean'));
       await tester.pumpAndSettle();
 
       await tester.enterText(
@@ -111,14 +111,14 @@ void main() {
         find.widgetWithText(TextFormField, 'Bean name'),
         'Biftu Gudina',
       );
-      await tester.tap(find.text('Save Bean'));
+      await tester.tap(find.text('Save bean'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('New Recipe with these Beans'));
+      await tester.tap(find.text('New recipe with these beans'));
       await tester.pumpAndSettle();
 
-      expect(find.text('New Recipe'), findsOneWidget);
-      expect(find.text('Five Elephant — Biftu Gudina'), findsOneWidget);
+      expect(find.text('New recipe'), findsOneWidget);
+      expect(find.text('Five Elephant · Biftu Gudina'), findsOneWidget);
     },
   );
 }

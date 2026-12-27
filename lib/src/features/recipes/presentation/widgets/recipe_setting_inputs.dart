@@ -52,9 +52,14 @@ class RecipeSettingInputsSection extends StatelessWidget {
               Icon(equipment.type.icon, size: 18),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(
-                  '${equipment.name.toUpperCase()} SETTINGS',
-                  style: AppTypography.microLabel(context),
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xxs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(equipment.name, style: textTheme.titleSmall),
+                    Text('SETTINGS', style: AppTypography.microLabel(context)),
+                  ],
                 ),
               ),
             ],

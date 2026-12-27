@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soco/src/core/domain/app_failure.dart';
 import 'package:soco/src/core/domain/sync_status.dart';
 import 'package:soco/src/core/domain/units.dart';
 import 'package:soco/src/core/providers/repository_providers.dart';
@@ -52,10 +53,24 @@ class _RecipesListScreenState extends ConsumerState<RecipesListScreen> {
     return haystack.contains(needle);
   }
 
+  Future<void> _toggleFavorite(RecipeDetail detail) async {
+    try {
+      await ref
+          .read(recipeRepositoryProvider)
+          .toggleFavorite(detail.recipe.id, favorite: !detail.recipe.favorite);
+    } on AppFailure catch (failure) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final recipesAsync = ref.watch(recipeDetailsListProvider);
     final beansAsync = ref.watch(beansListProvider(includeArchived: true));
+    final syncStatus = ref.watch(syncStatusProvider);
     final beans = beansAsync.asData?.value ?? const <Bean>[];
     final resolvedBeanFilter = beans.any((b) => b.id == _beanIdFilter)
         ? _beanIdFilter
@@ -65,8 +80,10 @@ class _RecipesListScreenState extends ConsumerState<RecipesListScreen> {
       appBar: AppBar(
         title: const Text('Recipes'),
         actions: [
-          const Center(child: SyncStatusBadge(status: SyncStatus.localOnly)),
-          const SizedBox(width: AppSpacing.xs),
+          if (syncStatus != SyncStatus.localOnly) ...[
+            Center(child: SyncStatusBadge(status: syncStatus)),
+            const SizedBox(width: AppSpacing.xs),
+          ],
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
             child: IconButton(
@@ -139,6 +156,7 @@ class _RecipesListScreenState extends ConsumerState<RecipesListScreen> {
             Expanded(
               child: AsyncValueWidget<List<RecipeDetail>>(
                 value: recipesAsync,
+                loadingLabel: 'Loading recipes...',
                 errorMessage: 'Unable to load recipes.',
                 onRetry: () => ref.invalidate(recipeDetailsListProvider),
                 data: (recipes) {
@@ -155,28 +173,76 @@ class _RecipesListScreenState extends ConsumerState<RecipesListScreen> {
                                 'settings.'
                           : 'Clear or adjust your filters to see other '
                                 'recipes.',
-                      actionLabel: recipes.isEmpty ? 'Create Recipe' : null,
+                      actionLabel: recipes.isEmpty ? 'Create recipe' : null,
                       onAction: recipes.isEmpty
                           ? () => context.go('/recipes/new')
                           : null,
                     );
                   }
 
-                  return ListView.separated(
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.md),
-                    itemBuilder: (context, index) {
-                      final detail = filtered[index];
-                      return _RecipeSummaryCard(
-                        detail: detail,
-                        onTap: () => context.go('/recipes/${detail.recipe.id}'),
-                        onToggleFavorite: () => ref
-                            .read(recipeRepositoryProvider)
-                            .toggleFavorite(
-                              detail.recipe.id,
-                              favorite: !detail.recipe.favorite,
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      final useGrid =
+                          constraints.maxWidth >= AppSpacing.gridBreakpoint;
+                      if (!useGrid) {
+                        return ListView.separated(
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: AppSpacing.md),
+                          itemBuilder: (context, index) {
+                            final detail = filtered[index];
+                            return _RecipeSummaryCard(
+                              detail: detail,
+                              onTap: () =>
+                                  context.go('/recipes/${detail.recipe.id}'),
+                              onToggleFavorite: () => _toggleFavorite(detail),
+                            );
+                          },
+                        );
+                      }
+
+                      final rowCount = (filtered.length + 1) ~/ 2;
+                      return ListView.separated(
+                        itemCount: rowCount,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: AppSpacing.md),
+                        itemBuilder: (context, rowIndex) {
+                          final left = filtered[rowIndex * 2];
+                          final rightIndex = rowIndex * 2 + 1;
+                          final right = rightIndex < filtered.length
+                              ? filtered[rightIndex]
+                              : null;
+                          return IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: _RecipeSummaryCard(
+                                    detail: left,
+                                    onTap: () => context.go(
+                                      '/recipes/${left.recipe.id}',
+                                    ),
+                                    onToggleFavorite: () =>
+                                        _toggleFavorite(left),
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: right == null
+                                      ? const SizedBox.shrink()
+                                      : _RecipeSummaryCard(
+                                          detail: right,
+                                          onTap: () => context.go(
+                                            '/recipes/${right.recipe.id}',
+                                          ),
+                                          onToggleFavorite: () =>
+                                              _toggleFavorite(right),
+                                        ),
+                                ),
+                              ],
                             ),
+                          );
+                        },
                       );
                     },
                   );
@@ -289,17 +355,30 @@ class _RecipeSummaryCard extends StatelessWidget {
   }
 }
 
-class _FavoritesFilterButton extends StatelessWidget {
+class _FavoritesFilterButton extends StatefulWidget {
   const new({required this.selected, required this.onChanged});
 
   final bool selected;
   final ValueChanged<bool> onChanged;
 
   @override
+  State<_FavoritesFilterButton> createState() => _FavoritesFilterButtonState();
+}
+
+class _FavoritesFilterButtonState extends State<_FavoritesFilterButton> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final selected = widget.selected;
     final foreground = selected ? colors.accent : colors.inkSecondary;
+    final side = _focused
+        ? AppRadius.focusSide(colors.focusRing)
+        : AppRadius.hairlineSide(
+            selected ? colors.accent : colors.controlBorder,
+          );
 
     return Semantics(
       button: true,
@@ -315,13 +394,16 @@ class _FavoritesFilterButton extends StatelessWidget {
             color: selected ? colors.accentSubtle : colors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: AppRadius.smAll,
-              side: AppRadius.hairlineSide(
-                selected ? colors.accent : colors.border,
-              ),
+              side: side,
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => onChanged(!selected),
+              onTap: () => widget.onChanged(!selected),
+              onFocusChange: (focused) {
+                if (_focused != focused) {
+                  setState(() => _focused = focused);
+                }
+              },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: Row(

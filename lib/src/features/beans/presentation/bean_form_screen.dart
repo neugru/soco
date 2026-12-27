@@ -137,17 +137,19 @@ class _BeanFormScreenState extends ConsumerState<BeanFormScreen> {
     if (isEditing && !_hydrated) {
       final beanAsync = ref.watch(beanDetailProvider(widget.beanId!));
       return Scaffold(
-        appBar: AppBar(title: const Text('Edit Bean')),
+        appBar: AppBar(title: const Text('Edit bean')),
         body: AsyncValueWidget<Bean?>(
           value: beanAsync,
+          loadingLabel: 'Loading bean...',
           errorMessage: 'Unable to load bean.',
+          onRetry: () => ref.invalidate(beanDetailProvider(widget.beanId!)),
           data: (bean) {
             if (bean == null) {
               return EmptyStateView(
                 icon: Icons.grain_outlined,
                 title: 'Bean not found',
                 subtitle: 'This bean may have been deleted.',
-                actionLabel: 'Back to Beans',
+                actionLabel: 'Back to beans',
                 onAction: () => context.go('/beans'),
               );
             }
@@ -159,7 +161,7 @@ class _BeanFormScreenState extends ConsumerState<BeanFormScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(isEditing ? 'Edit Bean' : 'New Bean')),
+      appBar: AppBar(title: Text(isEditing ? 'Edit bean' : 'New bean')),
       body: _buildFormBody(isEditing: isEditing),
     );
   }
@@ -169,8 +171,8 @@ class _BeanFormScreenState extends ConsumerState<BeanFormScreen> {
     final dateFmt = DateFormat.yMMMd();
 
     final roastDateLabel = _roastDate == null
-        ? 'Select Roast Date (optional)'
-        : 'Roast Date: ${dateFmt.format(_roastDate!.toLocal())}';
+        ? 'Select roast date (optional)'
+        : 'Roast date: ${dateFmt.format(_roastDate!.toLocal())}';
 
     return SingleChildScrollView(
       padding: EdgeInsets.only(bottom: bottomInset + AppSpacing.xxl),
@@ -214,66 +216,86 @@ class _BeanFormScreenState extends ConsumerState<BeanFormScreen> {
                           : null,
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            controller: _originController,
-                            decoration: const InputDecoration(
-                              labelText: 'Origin (optional)',
-                              hintText: 'e.g. Ethiopia',
-                            ),
-                            textInputAction: TextInputAction.next,
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final originField = TextFormField(
+                          controller: _originController,
+                          decoration: const InputDecoration(
+                            labelText: 'Origin (optional)',
+                            hintText: 'e.g. Ethiopia',
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: TextFormField(
-                            controller: _processController,
-                            decoration: const InputDecoration(
-                              labelText: 'Process (optional)',
-                              hintText: 'e.g. Washed, Natural',
-                            ),
-                            textInputAction: TextInputAction.next,
+                          textInputAction: TextInputAction.next,
+                        );
+                        final processField = TextFormField(
+                          controller: _processController,
+                          decoration: const InputDecoration(
+                            labelText: 'Process (optional)',
+                            hintText: 'e.g. Washed, Natural',
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            controller: _roastLevelController,
-                            decoration: const InputDecoration(
-                              labelText: 'Roast level (optional)',
-                              hintText: 'e.g. Light, Medium',
-                            ),
-                            textInputAction: TextInputAction.next,
+                          textInputAction: TextInputAction.next,
+                        );
+                        final roastLevelField = TextFormField(
+                          controller: _roastLevelController,
+                          decoration: const InputDecoration(
+                            labelText: 'Roast level (optional)',
+                            hintText: 'e.g. Light, Medium',
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: TextFormField(
-                            controller: _weightController,
-                            decoration: const InputDecoration(
-                              labelText: 'Bag weight (g)',
-                              hintText: 'e.g. 250',
-                            ),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            validator: (v) {
-                              if (v == null || v.trim().isEmpty) return null;
-                              final parsed = double.tryParse(v.trim());
-                              if (parsed == null || parsed <= 0) {
-                                return 'Enter a weight > 0.';
-                              }
-                              return null;
-                            },
+                          textInputAction: TextInputAction.next,
+                        );
+                        final weightField = TextFormField(
+                          controller: _weightController,
+                          decoration: const InputDecoration(
+                            labelText: 'Bag weight (g)',
+                            hintText: 'e.g. 250',
                           ),
-                        ),
-                      ],
+                          textInputAction: TextInputAction.next,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) return null;
+                            final parsed = double.tryParse(v.trim());
+                            if (parsed == null || parsed <= 0) {
+                              return 'Enter a weight > 0.';
+                            }
+                            return null;
+                          },
+                        );
+
+                        if (constraints.maxWidth < 440) {
+                          return Column(
+                            children: [
+                              originField,
+                              const SizedBox(height: AppSpacing.md),
+                              processField,
+                              const SizedBox(height: AppSpacing.md),
+                              roastLevelField,
+                              const SizedBox(height: AppSpacing.md),
+                              weightField,
+                            ],
+                          );
+                        }
+
+                        return Column(
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(child: originField),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(child: processField),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            Row(
+                              children: [
+                                Expanded(child: roastLevelField),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(child: weightField),
+                              ],
+                            ),
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     Row(
@@ -308,29 +330,33 @@ class _BeanFormScreenState extends ConsumerState<BeanFormScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  OutlinedButton(
-                    onPressed: _saving
-                        ? null
-                        : () => context.go(
-                            isEditing ? '/beans/${widget.beanId}' : '/beans',
-                          ),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  FilledButton(
-                    onPressed: _saving ? null : _save,
-                    child: Text(
-                      _saving
-                          ? 'Saving...'
-                          : isEditing
-                          ? 'Save Changes'
-                          : 'Save Bean',
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: AppSpacing.md,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    OutlinedButton(
+                      onPressed: _saving
+                          ? null
+                          : () => context.go(
+                              isEditing ? '/beans/${widget.beanId}' : '/beans',
+                            ),
+                      child: const Text('Cancel'),
                     ),
-                  ),
-                ],
+                    FilledButton(
+                      onPressed: _saving ? null : _save,
+                      child: Text(
+                        _saving
+                            ? 'Saving...'
+                            : isEditing
+                            ? 'Save changes'
+                            : 'Save bean',
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

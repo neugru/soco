@@ -5,16 +5,18 @@ import 'package:soco/src/core/domain/sync_status.dart';
 import 'package:soco/src/core/theme/theme.dart';
 import 'package:soco/src/core/widgets/widgets.dart';
 
-/// Guest-safe authentication screen displayed for `/auth/*` routes prior to
-/// Supabase cloud auth integration.
+// TODO(phase-7): Replace placeholder auth views with Supabase auth forms.
+
+/// Guest-safe placeholder view for `/auth/*` routes prior to Supabase cloud
+/// auth integration.
 class AuthPlaceholderScreen extends StatelessWidget {
-  /// Creates an authentication status view for [title].
+  /// Renders an honest "coming soon" status card for [title].
   const new({required this.title, required this.description, super.key});
 
-  /// Screen title (e.g. Sign In, Create Account, Reset Password).
+  /// Screen title (e.g. Sign in, Create account, Reset password).
   final String title;
 
-  /// Context copy explaining current mode.
+  /// Context copy explaining the planned cloud action.
   final String description;
 
   @override
@@ -33,13 +35,13 @@ class AuthPlaceholderScreen extends StatelessWidget {
               children: [
                 const SyncStatusBadge(status: SyncStatus.localOnly),
                 const SizedBox(height: AppSpacing.lg),
-                Text(title, style: textTheme.headlineSmall),
+                Text('$title (coming soon)', style: textTheme.headlineSmall),
                 const SizedBox(height: AppSpacing.sm),
                 Text(description, style: textTheme.bodyMedium),
                 const SizedBox(height: AppSpacing.lg),
                 Text(
                   configured
-                      ? 'Cloud account authentication will be enabled in a '
+                      ? 'Cloud account authentication is coming soon in a '
                             'subsequent release.'
                       : 'Supabase cloud credentials are not configured. '
                             'Soco runs offline in local-only guest mode so you '

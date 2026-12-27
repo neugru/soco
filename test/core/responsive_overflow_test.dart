@@ -3,8 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:soco/src/app.dart';
+import 'package:soco/src/core/domain/sync_status.dart';
+import 'package:soco/src/core/providers/repository_providers.dart';
 import 'package:soco/src/core/theme/theme.dart';
 import 'package:soco/src/core/widgets/widgets.dart';
+import 'package:soco/src/features/beans/presentation/bean_form_screen.dart';
+import 'package:soco/src/features/equipment/presentation/equipment_form_screen.dart';
+import 'package:soco/src/features/recipes/presentation/recipe_form_screen.dart';
+import 'package:soco/src/features/settings/presentation/settings_screen.dart';
 
 import '../fakes/fake_repositories.dart';
 
@@ -47,7 +53,7 @@ void main() {
       await tester.tap(settingsTab);
       await tester.pumpAndSettle();
 
-      expect(find.text('Theme Mode'), findsOneWidget);
+      expect(find.text('Theme mode'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -80,7 +86,7 @@ void main() {
       expect(find.byType(EmptyStateView), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      final createButton = find.text('Create Recipe');
+      final createButton = find.text('Create recipe');
       await tester.ensureVisible(createButton);
       await tester.pumpAndSettle();
       expect(tester.getRect(createButton).bottom, lessThanOrEqualTo(400));
@@ -101,7 +107,7 @@ void main() {
                 icon: Icons.menu_book_outlined,
                 title: 'No recipes yet',
                 subtitle: 'Add a recipe to get started.',
-                actionLabel: 'Create Recipe',
+                actionLabel: 'Create recipe',
                 onAction: () => created = true,
               ),
             ),
@@ -111,9 +117,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.text('Create Recipe'));
+      await tester.ensureVisible(find.text('Create recipe'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Create Recipe'));
+      await tester.tap(find.text('Create recipe'));
       expect(created, isTrue);
 
       // Tight ErrorStateView container also scrolls cleanly with retry CTA.
@@ -174,7 +180,30 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    // Recipes AppBar title remains visible alongside SyncStatusBadge and +.
+    // Local-only mode hides static SyncStatusBadge from the Recipes AppBar.
+    expect(find.byType(SyncStatusBadge), findsNothing);
+
+    // When cloud sync status is active/offline, badge renders cleanly beside
+    // the Recipes AppBar title and + button.
+    await tester.pumpWidget(
+      ProviderScope(
+        key: const ValueKey('offline-sync-scope'),
+        overrides: [
+          ...buildFakeRepositoryOverrides(store),
+          syncStatusProvider.overrideWithValue(SyncStatus.offline),
+        ],
+        child: const MediaQuery(
+          data: MediaQueryData(
+            size: Size(360, 560),
+            textScaler: TextScaler.linear(1.3),
+          ),
+          child: SocoApp(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
     final appBarTitle = find.descendant(
       of: find.byType(AppBar),
       matching: find.text('Recipes'),
@@ -205,4 +234,46 @@ void main() {
       );
     }
   });
+
+  testWidgets(
+    '360x640 compact phone at 1.5x text scale renders forms and settings '
+    'with zero horizontal overflows',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final store = InMemorySocoStore();
+      addTearDown(store.dispose);
+
+      for (final screen in const <Widget>[
+        RecipeFormScreen(),
+        EquipmentFormScreen(),
+        BeanFormScreen(),
+        SettingsScreen(),
+      ]) {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: buildFakeRepositoryOverrides(store),
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              home: MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(360, 640),
+                  textScaler: TextScaler.linear(1.5),
+                ),
+                child: screen,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '${screen.runtimeType} overflowed at 360px + 1.5x text scale',
+        );
+      }
+    },
+  );
 }

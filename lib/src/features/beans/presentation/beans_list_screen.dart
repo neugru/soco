@@ -92,6 +92,7 @@ class _BeansListScreenState extends ConsumerState<BeansListScreen> {
             Expanded(
               child: AsyncValueWidget<List<Bean>>(
                 value: beansAsync,
+                loadingLabel: 'Loading beans...',
                 errorMessage: 'Unable to load beans.',
                 onRetry: () => ref.invalidate(
                   beansListProvider(includeArchived: _showArchived),
@@ -109,22 +110,68 @@ class _BeansListScreenState extends ConsumerState<BeansListScreen> {
                                 'weights to reuse across your recipes.'
                           : 'Try a different search term or include archived '
                                 'beans.',
-                      actionLabel: beans.isEmpty ? 'Add Bean' : null,
+                      actionLabel: beans.isEmpty ? 'Add bean' : null,
                       onAction: beans.isEmpty
                           ? () => context.go('/beans/new')
                           : null,
                     );
                   }
 
-                  return ListView.separated(
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.md),
-                    itemBuilder: (context, index) {
-                      final bean = filtered[index];
-                      return _BeanCard(
-                        bean: bean,
-                        onTap: () => context.go('/beans/${bean.id}'),
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      final useGrid =
+                          constraints.maxWidth >= AppSpacing.gridBreakpoint;
+                      if (!useGrid) {
+                        return ListView.separated(
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: AppSpacing.md),
+                          itemBuilder: (context, index) {
+                            final bean = filtered[index];
+                            return _BeanCard(
+                              bean: bean,
+                              onTap: () => context.go('/beans/${bean.id}'),
+                            );
+                          },
+                        );
+                      }
+
+                      final rowCount = (filtered.length + 1) ~/ 2;
+                      return ListView.separated(
+                        itemCount: rowCount,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: AppSpacing.md),
+                        itemBuilder: (context, rowIndex) {
+                          final left = filtered[rowIndex * 2];
+                          final rightIndex = rowIndex * 2 + 1;
+                          final right = rightIndex < filtered.length
+                              ? filtered[rightIndex]
+                              : null;
+                          return IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: _BeanCard(
+                                    bean: left,
+                                    onTap: () =>
+                                        context.go('/beans/${left.id}'),
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: right == null
+                                      ? const SizedBox.shrink()
+                                      : _BeanCard(
+                                          bean: right,
+                                          onTap: () =>
+                                              context.go('/beans/${right.id}'),
+                                        ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       );
                     },
                   );
@@ -173,9 +220,8 @@ class _BeanCard extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      bean.roaster.toUpperCase(),
-                      style: AppTypography.microLabel(
-                        context,
+                      bean.roaster,
+                      style: textTheme.labelMedium?.copyWith(
                         color: colors.accent,
                       ),
                     ),

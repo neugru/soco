@@ -2,44 +2,45 @@ import 'package:material_ui/material_ui.dart';
 import 'package:soco/src/core/domain/sync_status.dart';
 import 'package:soco/src/core/theme/theme.dart';
 
-/// Compact Swiss hairline badge displaying the current [SyncStatus].
+/// Compact rectangular Swiss status indicator for the active [SyncStatus].
 class SyncStatusBadge extends StatelessWidget {
-  /// Creates a sync status badge.
+  /// Renders a hairline-bordered status tag for [status].
   const new({required this.status, super.key});
 
-  /// Status to display.
+  /// Active synchronization state to represent.
   final SyncStatus status;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
     final (label, dotColor, bgColor, borderColor) = switch (status) {
       SyncStatus.localOnly => (
-        'LOCAL ONLY',
+        'Local only',
         colors.inkTertiary,
         colors.surfaceMuted,
         colors.border,
       ),
       SyncStatus.offline => (
-        'OFFLINE',
+        'Offline',
         colors.warning,
         colors.warningSubtle,
         colors.warning,
       ),
       SyncStatus.syncing => (
-        'SYNCING',
+        'Syncing',
         colors.accent,
         colors.accentSubtle,
         colors.accent,
       ),
       SyncStatus.synced => (
-        'SYNCED',
+        'Synced',
         colors.success,
         colors.successSubtle,
         colors.success,
       ),
       SyncStatus.error => (
-        'SYNC ERROR',
+        'Sync error',
         colors.danger,
         colors.dangerSubtle,
         colors.danger,
@@ -48,39 +49,35 @@ class SyncStatusBadge extends StatelessWidget {
 
     return Semantics(
       label: 'Sync status: $label',
-      child: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.2,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: AppRadius.pillAll,
-            border: AppRadius.hairlineBorder(borderColor),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: AppSpacing.sm,
-                height: AppSpacing.sm,
-                decoration: BoxDecoration(
-                  color: dotColor,
-                  shape: BoxShape.circle,
-                ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: AppRadius.xsAll,
+          border: AppRadius.hairlineBorder(borderColor),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
               ),
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                label,
-                style: AppTypography.microLabel(
-                  context,
-                  color: colors.inkPrimary,
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelMedium?.copyWith(color: colors.inkPrimary),
+            ),
+          ],
         ),
       ),
     );

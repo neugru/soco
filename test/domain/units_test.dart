@@ -25,6 +25,7 @@ void main() {
 
         expect(Units.formatRatio(null, 36), isNull);
         expect(Units.formatRatio(0, 36), isNull);
+        expect(Units.emptyDash, '-');
         expect(Units.formatRatioOrDash(null, null), Units.emptyDash);
         expect(Units.formatRatioOrDash(18, 0), Units.emptyDash);
       },

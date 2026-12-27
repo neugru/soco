@@ -34,7 +34,7 @@ abstract class Bean with _$Bean {
   factory Bean.fromJson(Map<String, dynamic> json) => _$BeanFromJson(json);
 
   /// Display title combining roaster and bean name.
-  String get displayLabel => '$roaster — $name';
+  String get displayLabel => '$roaster · $name';
 
   /// Validates required domain invariants on this bean.
   AppFailure? validate() {

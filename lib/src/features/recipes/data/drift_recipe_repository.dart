@@ -319,7 +319,6 @@ class DriftRecipeRepository implements RecipeRepository {
         now: now,
       );
 
-      // Reconcile recipe_equipment links.
       final existingLinkRows =
           await (_db.select(_db.recipeEquipmentTable)..where(
                 (t) =>
@@ -374,7 +373,6 @@ class DriftRecipeRepository implements RecipeRepository {
         );
       }
 
-      // Reconcile recipe_setting_values with snapshot hydration.
       final filteredValues = settingValues
           .where((v) => selectedEquipmentIds.contains(v.equipmentId))
           .toList();
@@ -439,7 +437,6 @@ class DriftRecipeRepository implements RecipeRepository {
         );
       }
 
-      // Reconcile recipe_extra_fields.
       final incomingExtraIds = extraFields.map((f) => f.id).toSet();
       final existingExtraRows =
           await (_db.select(_db.recipeExtraFieldsTable)..where(

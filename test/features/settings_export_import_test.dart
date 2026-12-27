@@ -36,20 +36,20 @@ void main() {
       await tester.pumpAndSettle();
 
       // Export JSON dialog renders schema v1 output.
-      await tester.tap(find.text('Export Data (JSON)'));
+      await tester.tap(find.text('Export data (JSON)'));
       await tester.pumpAndSettle();
-      expect(find.text('Export Soco Data (JSON)'), findsOneWidget);
+      expect(find.text('Export Soco data (JSON)'), findsOneWidget);
       expect(find.textContaining('"schema_version": 1'), findsOneWidget);
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
 
       // Malformed JSON shows error dialog without mutating store.
-      await tester.tap(find.text('Import JSON from Text'));
+      await tester.tap(find.text('Import JSON from text'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '{not valid json');
-      await tester.tap(find.text('Validate & Continue'));
+      await tester.tap(find.text('Validate & continue'));
       await tester.pumpAndSettle();
-      expect(find.text('Invalid Export File'), findsOneWidget);
+      expect(find.text('Invalid export file'), findsOneWidget);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
 
@@ -67,16 +67,16 @@ void main() {
           ),
         ],
       );
-      await tester.tap(find.text('Import JSON from Text'));
+      await tester.tap(find.text('Import JSON from text'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byType(TextField),
         jsonEncode(validBundle.toJson()),
       );
-      await tester.tap(find.text('Validate & Continue'));
+      await tester.tap(find.text('Validate & continue'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Confirm JSON Import'), findsOneWidget);
+      expect(find.text('Confirm JSON import'), findsOneWidget);
       expect(find.textContaining('Beans: 1'), findsOneWidget);
       await tester.tap(find.text('Merge'));
       await tester.pumpAndSettle();

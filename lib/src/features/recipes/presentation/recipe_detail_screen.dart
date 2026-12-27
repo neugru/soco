@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soco/src/core/domain/app_failure.dart';
 import 'package:soco/src/core/providers/repository_providers.dart';
 import 'package:soco/src/core/theme/theme.dart';
 import 'package:soco/src/core/widgets/widgets.dart';
@@ -18,14 +19,38 @@ class RecipeDetailScreen extends ConsumerWidget {
   /// Recipe UUID from the route path.
   final String recipeId;
 
+  Future<void> _toggleFavorite(
+    BuildContext context,
+    WidgetRef ref,
+    RecipeDetail detail,
+  ) async {
+    try {
+      await ref
+          .read(recipeRepositoryProvider)
+          .toggleFavorite(detail.recipe.id, favorite: !detail.recipe.favorite);
+    } on AppFailure catch (failure) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
+    }
+  }
+
   Future<void> _duplicate(BuildContext context, WidgetRef ref) async {
-    final newId = await ref
-        .read(recipeRepositoryProvider)
-        .duplicateRecipe(recipeId);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Recipe duplicated.')));
-      context.go('/recipes/$newId');
+    try {
+      final newId = await ref
+          .read(recipeRepositoryProvider)
+          .duplicateRecipe(recipeId);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Recipe duplicated.')));
+        context.go('/recipes/$newId');
+      }
+    } on AppFailure catch (failure) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
     }
   }
 
@@ -43,9 +68,16 @@ class RecipeDetailScreen extends ConsumerWidget {
     );
     if (!confirmed) return;
 
-    await ref.read(recipeRepositoryProvider).softDelete(recipeId);
-    if (context.mounted) {
-      context.go('/recipes');
+    try {
+      await ref.read(recipeRepositoryProvider).softDelete(recipeId);
+      if (context.mounted) {
+        context.go('/recipes');
+      }
+    } on AppFailure catch (failure) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
     }
   }
 
@@ -55,6 +87,7 @@ class RecipeDetailScreen extends ConsumerWidget {
 
     return AsyncValueWidget<RecipeDetail?>(
       value: detailAsync,
+      loadingLabel: 'Loading recipe...',
       errorMessage: 'Unable to load recipe details.',
       onRetry: () => ref.invalidate(recipeDetailProvider(recipeId)),
       data: (detail) {
@@ -65,7 +98,7 @@ class RecipeDetailScreen extends ConsumerWidget {
               icon: Icons.menu_book_outlined,
               title: 'Recipe not found',
               subtitle: 'This recipe may have been deleted.',
-              actionLabel: 'Back to Recipes',
+              actionLabel: 'Back to recipes',
               onAction: () => context.go('/recipes'),
             ),
           );
@@ -80,9 +113,7 @@ class RecipeDetailScreen extends ConsumerWidget {
             title: Text(recipe.title),
             actions: [
               IconButton(
-                onPressed: () => ref
-                    .read(recipeRepositoryProvider)
-                    .toggleFavorite(recipe.id, favorite: !recipe.favorite),
+                onPressed: () => _toggleFavorite(context, ref, detail),
                 tooltip: recipe.favorite
                     ? 'Remove from favorites'
                     : 'Mark as favorite',
@@ -175,9 +206,8 @@ class RecipeDetailScreen extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  detail.bean!.roaster.toUpperCase(),
-                                  style: AppTypography.microLabel(
-                                    context,
+                                  detail.bean!.roaster,
+                                  style: textTheme.labelMedium?.copyWith(
                                     color: colors.accent,
                                   ),
                                 ),

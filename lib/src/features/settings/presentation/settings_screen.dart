@@ -21,46 +21,58 @@ class SettingsScreen extends ConsumerWidget {
   const new({super.key});
 
   Future<void> _exportJson(BuildContext context, WidgetRef ref) async {
-    final jsonText = await ref
-        .read(exportImportRepositoryProvider)
-        .exportJsonString();
+    final String jsonText;
+    try {
+      jsonText = await ref
+          .read(exportImportRepositoryProvider)
+          .exportJsonString();
+    } on AppFailure catch (failure) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
+      return;
+    }
     if (!context.mounted) return;
 
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Export Soco Data (JSON)'),
-        content: SizedBox(
-          width: 480,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'SCHEMA V$kCurrentExportSchemaVersion',
-                  style: AppTypography.microLabel(dialogContext),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Container(
-                  constraints: const BoxConstraints(maxHeight: 240),
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: AppColors.of(dialogContext).surfaceMuted,
-                    borderRadius: AppRadius.smAll,
-                    border: AppRadius.hairlineBorder(
-                      AppColors.of(dialogContext).border,
+        title: const Text('Export Soco data (JSON)'),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'SCHEMA V$kCurrentExportSchemaVersion',
+                    style: AppTypography.microLabel(dialogContext),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Container(
+                    constraints: const BoxConstraints(maxHeight: 240),
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      color: AppColors.of(dialogContext).surfaceMuted,
+                      borderRadius: AppRadius.smAll,
+                      border: AppRadius.hairlineBorder(
+                        AppColors.of(dialogContext).border,
+                      ),
+                    ),
+                    child: SingleChildScrollView(
+                      child: SelectableText(
+                        jsonText,
+                        style: AppTypography.metricSmall(dialogContext),
+                      ),
                     ),
                   ),
-                  child: SingleChildScrollView(
-                    child: SelectableText(
-                      jsonText,
-                      style: AppTypography.metricSmall(dialogContext),
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -96,15 +108,30 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   Future<void> _pickJsonFile(BuildContext context, WidgetRef ref) async {
-    final files = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const ['json'],
-    );
-    if (files.isEmpty) return;
-    final bytes = await files.single.readAsBytes();
-    final rawJson = utf8.decode(bytes);
-    if (context.mounted) {
-      await _validateAndConfirmImport(context, ref, rawJson);
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['json'],
+      );
+      if (files.isEmpty) return;
+      final bytes = await files.single.readAsBytes();
+      final rawJson = utf8.decode(bytes);
+      if (context.mounted) {
+        await _validateAndConfirmImport(context, ref, rawJson);
+      }
+    } on FormatException {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Selected file is not valid UTF-8 JSON.'),
+          ),
+        );
+      }
+    } on AppFailure catch (failure) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
     }
   }
 
@@ -133,7 +160,7 @@ class SettingsScreen extends ConsumerWidget {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Invalid Export File'),
+          title: const Text('Invalid export file'),
           content: Text(failure.message),
           actions: [
             FilledButton(
@@ -154,7 +181,7 @@ class SettingsScreen extends ConsumerWidget {
       builder: (dialogContext) {
         final colors = AppColors.of(dialogContext);
         return AlertDialog(
-          title: const Text('Confirm JSON Import'),
+          title: const Text('Confirm JSON import'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,17 +229,24 @@ class SettingsScreen extends ConsumerWidget {
     );
 
     if (strategy == null || !context.mounted) return;
-    await repo.importJsonString(rawJson, strategy: strategy);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Imported ${summary.recipesCount} recipes, '
-            '${summary.equipmentCount} equipment, '
-            '${summary.beansCount} beans.',
+    try {
+      await repo.importJsonString(rawJson, strategy: strategy);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Imported ${summary.recipesCount} recipes, '
+              '${summary.equipmentCount} equipment, '
+              '${summary.beansCount} beans.',
+            ),
           ),
-        ),
-      );
+        );
+      }
+    } on AppFailure catch (failure) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
     }
   }
 
@@ -234,22 +268,30 @@ class SettingsScreen extends ConsumerWidget {
       title: 'Confirm permanent wipe',
       message:
           'Are you sure you want to permanently erase all local Soco data?',
-      confirmLabel: 'Erase Everything',
+      confirmLabel: 'Erase everything',
       isDestructive: true,
     );
     if (!step2 || !context.mounted) return;
 
-    await ref.read(exportImportRepositoryProvider).clearAllLocalData();
-    if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('All local data cleared.')));
+    try {
+      await ref.read(exportImportRepositoryProvider).clearAllLocalData();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('All local data cleared.')),
+        );
+      }
+    } on AppFailure catch (failure) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeControllerProvider);
+    final syncStatus = ref.watch(syncStatusProvider);
     final colors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
 
@@ -267,32 +309,58 @@ class SettingsScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Theme Mode', style: textTheme.titleSmall),
+                    Text('Theme mode', style: textTheme.titleSmall),
                     const SizedBox(height: AppSpacing.md),
-                    SegmentedButton<ThemeMode>(
-                      showSelectedIcon: false,
-                      segments: const [
-                        ButtonSegment(
-                          value: ThemeMode.system,
-                          label: Text('System'),
-                          icon: Icon(Icons.brightness_auto_outlined),
-                        ),
-                        ButtonSegment(
-                          value: ThemeMode.light,
-                          label: Text('Light'),
-                          icon: Icon(Icons.light_mode_outlined),
-                        ),
-                        ButtonSegment(
-                          value: ThemeMode.dark,
-                          label: Text('Dark'),
-                          icon: Icon(Icons.dark_mode_outlined),
-                        ),
-                      ],
-                      selected: {themeMode},
-                      onSelectionChanged: (selection) {
-                        ref
-                            .read(themeModeControllerProvider.notifier)
-                            .select(selection.first);
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final compact =
+                            constraints.maxWidth < 360 ||
+                            MediaQuery.textScalerOf(context).scale(14) >= 18;
+                        return SegmentedButton<ThemeMode>(
+                          showSelectedIcon: false,
+                          expandedInsets: EdgeInsets.zero,
+                          segments: [
+                            ButtonSegment(
+                              value: ThemeMode.system,
+                              label: const Text(
+                                'System',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              icon: compact
+                                  ? null
+                                  : const Icon(Icons.brightness_auto_outlined),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.light,
+                              label: const Text(
+                                'Light',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              icon: compact
+                                  ? null
+                                  : const Icon(Icons.light_mode_outlined),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.dark,
+                              label: const Text(
+                                'Dark',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              icon: compact
+                                  ? null
+                                  : const Icon(Icons.dark_mode_outlined),
+                            ),
+                          ],
+                          selected: {themeMode},
+                          onSelectionChanged: (selection) {
+                            ref
+                                .read(themeModeControllerProvider.notifier)
+                                .select(selection.first);
+                          },
+                        );
                       },
                     ),
                   ],
@@ -307,21 +375,21 @@ class SettingsScreen extends ConsumerWidget {
                   children: [
                     ListTile(
                       leading: const Icon(Icons.download_outlined),
-                      title: const Text('Export Data (JSON)'),
+                      title: const Text('Export data (JSON)'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _exportJson(context, ref),
                     ),
                     const Divider(),
                     ListTile(
                       leading: const Icon(Icons.upload_file_outlined),
-                      title: const Text('Import JSON File'),
+                      title: const Text('Import JSON file'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _pickJsonFile(context, ref),
                     ),
                     const Divider(),
                     ListTile(
                       leading: const Icon(Icons.paste_outlined),
-                      title: const Text('Import JSON from Text'),
+                      title: const Text('Import JSON from text'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _openPasteImportDialog(context, ref),
                     ),
@@ -332,7 +400,7 @@ class SettingsScreen extends ConsumerWidget {
                         color: colors.danger,
                       ),
                       title: Text(
-                        'Clear All Local Data',
+                        'Clear all local data',
                         style: textTheme.bodyLarge?.copyWith(
                           color: colors.danger,
                         ),
@@ -354,14 +422,18 @@ class SettingsScreen extends ConsumerWidget {
                   children: [
                     ListTile(
                       leading: const Icon(Icons.sync_outlined),
-                      title: const Text('Account & Sync'),
-                      subtitle: const Text('Local-only mode'),
-                      trailing: const Row(
+                      title: const Text('Account & sync'),
+                      subtitle: Text(
+                        syncStatus == SyncStatus.localOnly
+                            ? 'Local-only mode'
+                            : 'Cloud sync enabled',
+                      ),
+                      trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          SyncStatusBadge(status: SyncStatus.localOnly),
-                          SizedBox(width: AppSpacing.xs),
-                          Icon(Icons.chevron_right),
+                          SyncStatusBadge(status: syncStatus),
+                          const SizedBox(width: AppSpacing.xs),
+                          const Icon(Icons.chevron_right),
                         ],
                       ),
                       onTap: () => context.go('/settings/account'),
@@ -369,7 +441,7 @@ class SettingsScreen extends ConsumerWidget {
                     const Divider(),
                     ListTile(
                       leading: const Icon(Icons.privacy_tip_outlined),
-                      title: const Text('Privacy Policy & Impressum'),
+                      title: const Text('Privacy policy & Impressum'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => context.go('/settings/privacy'),
                     ),
@@ -403,15 +475,18 @@ class _PasteJsonImportDialogState extends State<_PasteJsonImportDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Import JSON Data'),
-      content: SizedBox(
-        width: 480,
-        child: TextField(
-          controller: _controller,
-          maxLines: 8,
-          decoration: const InputDecoration(
-            labelText: 'Paste Soco JSON export',
-            hintText: '{"schema_version": 1, ...}',
+      title: const Text('Import JSON data'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: SizedBox(
+          width: double.maxFinite,
+          child: TextField(
+            controller: _controller,
+            maxLines: 8,
+            decoration: const InputDecoration(
+              labelText: 'Paste Soco JSON export',
+              hintText: '{"schema_version": 1, ...}',
+            ),
           ),
         ),
       ),
@@ -422,7 +497,7 @@ class _PasteJsonImportDialogState extends State<_PasteJsonImportDialog> {
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('Validate & Continue'),
+          child: const Text('Validate & continue'),
         ),
       ],
     );

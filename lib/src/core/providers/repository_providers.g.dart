@@ -54,6 +54,58 @@ final class IdGeneratorProvider
 
 String _$idGeneratorHash() => r'd55eadccc5a017e0c06fc9f75a5620e9b9ae0ab8';
 
+/// Provides the current application synchronization status.
+///
+/// Defaults to [SyncStatus.localOnly] until cloud sync is wired in Phase 7.
+
+@ProviderFor(syncStatus)
+final syncStatusProvider = SyncStatusProvider._();
+
+/// Provides the current application synchronization status.
+///
+/// Defaults to [SyncStatus.localOnly] until cloud sync is wired in Phase 7.
+
+final class SyncStatusProvider
+    extends $FunctionalProvider<SyncStatus, SyncStatus, SyncStatus>
+    with $Provider<SyncStatus> {
+  /// Provides the current application synchronization status.
+  ///
+  /// Defaults to [SyncStatus.localOnly] until cloud sync is wired in Phase 7.
+  SyncStatusProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'syncStatusProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$syncStatusHash();
+
+  @$internal
+  @override
+  $ProviderElement<SyncStatus> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SyncStatus create(Ref ref) {
+    return syncStatus(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SyncStatus value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SyncStatus>(value),
+    );
+  }
+}
+
+String _$syncStatusHash() => r'2cc56618c683beda5044d4ef1c4d2242a91e81a9';
+
 /// Provides the local Drift [AppDatabase] on native mobile/desktop platforms.
 ///
 /// Never invoked on Web builds (`kIsWeb`).

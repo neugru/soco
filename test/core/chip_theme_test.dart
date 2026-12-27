@@ -40,8 +40,13 @@ void main() {
           chipTheme.side,
           const <WidgetState>{WidgetState.selected},
         );
-        expect(unselectedSide, AppRadius.hairlineSide(colors.border));
+        final focusedSide = WidgetStateProperty.resolveAs<BorderSide?>(
+          chipTheme.side,
+          const <WidgetState>{WidgetState.focused},
+        );
+        expect(unselectedSide, AppRadius.hairlineSide(colors.controlBorder));
         expect(selectedSide, AppRadius.hairlineSide(colors.accent));
+        expect(focusedSide, AppRadius.focusSide(colors.focusRing));
 
         final unselectedLabelColor = WidgetStateProperty.resolveAs<Color?>(
           chipTheme.labelStyle?.color,
@@ -285,7 +290,7 @@ void _expectChipVisualState(
   expect(decoration.color, selected ? colors.accentSubtle : colors.surface);
   expect(
     shape.side,
-    AppRadius.hairlineSide(selected ? colors.accent : colors.border),
+    AppRadius.hairlineSide(selected ? colors.accent : colors.controlBorder),
   );
 
   final labelRender = tester.renderObject<RenderParagraph>(

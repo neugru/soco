@@ -39,20 +39,20 @@ abstract final class EquipmentCompatibility {
 
     if (selected.any((item) => item.type == EquipmentType.allInOne)) {
       return const CompatibilityResult.blocked(
-        'Unavailable — All-in-One already selected.',
+        'Unavailable: All-in-One already selected.',
       );
     }
 
     if (candidate.type == EquipmentType.allInOne && selected.isNotEmpty) {
       return const CompatibilityResult.blocked(
-        'Unavailable — All-in-One cannot be combined with other equipment.',
+        'Unavailable: All-in-One cannot be combined with other equipment.',
       );
     }
 
     if (candidate.type == EquipmentType.grinder &&
         selected.any((item) => item.type == EquipmentType.grinder)) {
       return const CompatibilityResult.blocked(
-        'Unavailable — Grinder already selected.',
+        'Unavailable: Grinder already selected.',
       );
     }
 
@@ -60,12 +60,12 @@ abstract final class EquipmentCompatibility {
       for (final existing in selected) {
         if (existing.type == EquipmentType.espressoMachine) {
           return const CompatibilityResult.blocked(
-            'Unavailable — Espresso Machine already selected.',
+            'Unavailable: Espresso Machine already selected.',
           );
         }
         if (existing.type == EquipmentType.brewer) {
           return const CompatibilityResult.blocked(
-            'Unavailable — Brewer already selected.',
+            'Unavailable: Brewer already selected.',
           );
         }
       }

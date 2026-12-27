@@ -53,7 +53,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Theme Mode'), findsOneWidget);
+    expect(find.text('Theme mode'), findsOneWidget);
   });
 
   testWidgets('renders wide NavigationRail on desktop viewport', (

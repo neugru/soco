@@ -41,24 +41,7 @@ class RecipeEquipmentPicker extends StatelessWidget {
         Row(
           children: [
             Text('EQUIPMENT', style: AppTypography.microLabel(context)),
-            Tooltip(
-              message:
-                  'One All-in-One, or up to one brew device '
-                  '(Espresso Machine or Brewer) plus one Grinder.',
-              triggerMode: TooltipTriggerMode.tap,
-              child: SizedBox(
-                width: AppSpacing.minTapTarget,
-                height: AppSpacing.minTapTarget,
-                child: Center(
-                  child: Icon(
-                    Icons.help_outline,
-                    size: 16,
-                    color: colors.inkTertiary,
-                    semanticLabel: 'Equipment compatibility rules',
-                  ),
-                ),
-              ),
-            ),
+            const _CompatibilityHelpButton(),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -132,43 +115,81 @@ class _EquipmentCandidateTile extends StatelessWidget {
 
     final isDisabled = !isSelected && !compat.isAllowed;
 
-    return Opacity(
-      opacity: isDisabled ? 0.58 : 1,
-      child: ListTile(
-        enabled: isSelected || compat.isAllowed,
-        leading: Icon(
-          eq.type.icon,
-          color: isSelected
-              ? colors.accent
-              : isDisabled
-              ? colors.inkTertiary
-              : colors.inkPrimary,
-        ),
-        title: Text(eq.name, style: textTheme.titleSmall),
-        subtitle: Text(
-          isSelected
-              ? '${eq.type.label} · Attached'
-              : isDisabled
-              ? compat.blockReason ?? 'Unavailable'
-              : eq.type.label,
-          style: isDisabled
-              ? textTheme.bodySmall?.copyWith(color: colors.warning)
-              : textTheme.bodySmall,
-        ),
-        trailing: isSelected
-            ? IconButton(
-                onPressed: onDetach,
-                tooltip: 'Detach ${eq.name}',
-                icon: Icon(Icons.check_circle, color: colors.accent),
-              )
-            : IconButton(
-                onPressed: compat.isAllowed ? onAttach : null,
-                tooltip: compat.isAllowed
-                    ? 'Attach ${eq.name}'
-                    : (compat.blockReason ?? 'Unavailable'),
-                icon: const Icon(Icons.add_circle_outline),
+    return ListTile(
+      enabled: isSelected || compat.isAllowed,
+      tileColor: isDisabled ? colors.surfaceMuted : null,
+      leading: Icon(
+        eq.type.icon,
+        color: isSelected
+            ? colors.accent
+            : isDisabled
+            ? colors.inkTertiary
+            : colors.inkPrimary,
+      ),
+      title: Text(
+        eq.name,
+        style: isDisabled
+            ? textTheme.titleSmall?.copyWith(color: colors.inkSecondary)
+            : textTheme.titleSmall,
+      ),
+      subtitle: Text(
+        isSelected
+            ? '${eq.type.label} · Attached'
+            : isDisabled
+            ? compat.blockReason ?? 'Unavailable'
+            : eq.type.label,
+        style: isDisabled
+            ? textTheme.bodySmall?.copyWith(color: colors.warning)
+            : textTheme.bodySmall,
+      ),
+      trailing: isSelected
+          ? IconButton(
+              onPressed: onDetach,
+              tooltip: 'Detach ${eq.name}',
+              icon: Icon(Icons.check_circle, color: colors.accent),
+            )
+          : IconButton(
+              onPressed: compat.isAllowed ? onAttach : null,
+              tooltip: compat.isAllowed
+                  ? 'Attach ${eq.name}'
+                  : (compat.blockReason ?? 'Unavailable'),
+              icon: Icon(
+                Icons.add_circle_outline,
+                color: isDisabled ? colors.inkTertiary : null,
               ),
-        onTap: isSelected ? onDetach : (compat.isAllowed ? onAttach : null),
+            ),
+      onTap: isSelected ? onDetach : (compat.isAllowed ? onAttach : null),
+    );
+  }
+}
+
+class _CompatibilityHelpButton extends StatefulWidget {
+  const new();
+
+  @override
+  State<_CompatibilityHelpButton> createState() =>
+      _CompatibilityHelpButtonState();
+}
+
+class _CompatibilityHelpButtonState extends State<_CompatibilityHelpButton> {
+  final GlobalKey<TooltipState> _tooltipKey = GlobalKey<TooltipState>();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Tooltip(
+      key: _tooltipKey,
+      message:
+          'One All-in-One, or up to one brew device '
+          '(Espresso Machine or Brewer) plus one Grinder.',
+      child: IconButton(
+        onPressed: () => _tooltipKey.currentState?.ensureTooltipVisible(),
+        icon: Icon(
+          Icons.help_outline,
+          size: 18,
+          color: colors.inkSecondary,
+          semanticLabel: 'Equipment compatibility rules',
+        ),
       ),
     );
   }

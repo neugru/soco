@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// Semantic color tokens for Soco's Swiss / Industrial Minimal design system.
 ///
-/// All foreground/background pairs meet WCAG AA contrast (>= 4.5:1 for body
-/// text) across both light and dark themes.
+/// Full-alpha text pairs meet WCAG AA (>= 4.5:1) and interactive control
+/// borders ([controlBorder]) and focus rings ([focusRing], [borderStrong])
+/// meet WCAG 1.4.11 (>= 3:1) across both light and dark themes.
 @immutable
 class AppColorTokens extends ThemeExtension<AppColorTokens> {
-  /// Creates a complete set of semantic surface, ink, border, and status
-  /// tokens.
+  /// Defines the complete palette for one brightness mode.
   const new({
     required this.background,
     required this.surface,
@@ -16,6 +16,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     required this.inkSecondary,
     required this.inkTertiary,
     required this.border,
+    required this.controlBorder,
     required this.borderStrong,
     required this.accent,
     required this.onAccent,
@@ -39,6 +40,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     inkSecondary: Color(0xFF4F4E4A),
     inkTertiary: Color(0xFF66645E),
     border: Color(0xFFD8D5CE),
+    controlBorder: Color(0xFF85827B),
     borderStrong: Color(0xFF141413),
     accent: Color(0xFFC2410C),
     onAccent: Color(0xFFFFFFFF),
@@ -62,6 +64,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     inkSecondary: Color(0xFFB8B5AD),
     inkTertiary: Color(0xFF8F8C84),
     border: Color(0xFF2E2E2A),
+    controlBorder: Color(0xFF76746C),
     borderStrong: Color(0xFFF2F0EB),
     accent: Color(0xFFF97316),
     onAccent: Color(0xFF111110),
@@ -94,8 +97,11 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   /// Muted uppercase micro-labels and secondary hints.
   final Color inkTertiary;
 
-  /// Standard 1px hairline border color.
+  /// Passive 1px hairline border for structural containers and dividers.
   final Color border;
+
+  /// Interactive control outline meeting WCAG 1.4.11 (>= 3:1) on surfaces.
+  final Color controlBorder;
 
   /// High-contrast border for active selections and focused controls.
   final Color borderStrong;
@@ -142,6 +148,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     Color? inkSecondary,
     Color? inkTertiary,
     Color? border,
+    Color? controlBorder,
     Color? borderStrong,
     Color? accent,
     Color? onAccent,
@@ -163,6 +170,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       inkSecondary: inkSecondary ?? this.inkSecondary,
       inkTertiary: inkTertiary ?? this.inkTertiary,
       border: border ?? this.border,
+      controlBorder: controlBorder ?? this.controlBorder,
       borderStrong: borderStrong ?? this.borderStrong,
       accent: accent ?? this.accent,
       onAccent: onAccent ?? this.onAccent,
@@ -191,6 +199,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       inkSecondary: Color.lerp(inkSecondary, other.inkSecondary, t)!,
       inkTertiary: Color.lerp(inkTertiary, other.inkTertiary, t)!,
       border: Color.lerp(border, other.border, t)!,
+      controlBorder: Color.lerp(controlBorder, other.controlBorder, t)!,
       borderStrong: Color.lerp(borderStrong, other.borderStrong, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
       onAccent: Color.lerp(onAccent, other.onAccent, t)!,

@@ -142,7 +142,6 @@ class InMemoryRecipeRepository implements RecipeRepository {
     final now = DateTime.now().toUtc();
     _store.recipes[recipe.id] = recipe.copyWith(updatedAt: now);
 
-    // Reconcile recipe_equipment.
     final selectedEquipmentIds = selectedEquipment.map((e) => e.id).toSet();
     final existingLinks = _store.recipeEquipment.values
         .where((l) => l.recipeId == recipe.id && l.deletedAt == null)
@@ -176,7 +175,6 @@ class InMemoryRecipeRepository implements RecipeRepository {
       _store.recipeEquipment[link.id] = link;
     }
 
-    // Reconcile recipe_setting_values.
     final filteredValues = settingValues
         .where((v) => selectedEquipmentIds.contains(v.equipmentId))
         .toList();
@@ -202,7 +200,6 @@ class InMemoryRecipeRepository implements RecipeRepository {
       );
     }
 
-    // Reconcile recipe_extra_fields.
     final incomingExtraIds = extraFields.map((f) => f.id).toSet();
     for (final existing in _store.recipeExtraFields.values.toList()) {
       if (existing.recipeId == recipe.id &&

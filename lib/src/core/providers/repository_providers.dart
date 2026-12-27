@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:soco/src/core/data/in_memory_soco_store.dart';
 import 'package:soco/src/core/domain/id_generator.dart';
+import 'package:soco/src/core/domain/sync_status.dart';
 import 'package:soco/src/database/app_database.dart';
 import 'package:soco/src/features/beans/data/drift_bean_repository.dart';
 import 'package:soco/src/features/beans/data/in_memory_bean_repository.dart';
@@ -23,6 +24,12 @@ part 'repository_providers.g.dart';
 /// Provides client-side UUID generation across repositories and controllers.
 @Riverpod(keepAlive: true)
 IdGenerator idGenerator(Ref ref) => const UuidIdGenerator();
+
+/// Provides the current application synchronization status.
+///
+/// Defaults to [SyncStatus.localOnly] until cloud sync is wired in Phase 7.
+@Riverpod(keepAlive: true)
+SyncStatus syncStatus(Ref ref) => SyncStatus.localOnly;
 
 /// Provides the local Drift [AppDatabase] on native mobile/desktop platforms.
 ///

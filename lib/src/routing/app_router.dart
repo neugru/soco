@@ -157,24 +157,25 @@ GoRouter appRouter(Ref ref) {
           ),
         ],
       ),
+      // TODO(phase-7): Wire real Supabase auth screens for `/auth/*` routes.
       GoRoute(
         path: '/auth/sign-in',
         builder: (context, state) => const AuthPlaceholderScreen(
-          title: 'Sign In',
+          title: 'Sign in',
           description: 'Sign in to sync your barista library across devices.',
         ),
       ),
       GoRoute(
         path: '/auth/sign-up',
         builder: (context, state) => const AuthPlaceholderScreen(
-          title: 'Create Account',
+          title: 'Create account',
           description: 'Create an optional account for multi-device sync.',
         ),
       ),
       GoRoute(
         path: '/auth/reset-password',
         builder: (context, state) => const AuthPlaceholderScreen(
-          title: 'Reset Password',
+          title: 'Reset password',
           description: 'Request a password reset link for your account.',
         ),
       ),

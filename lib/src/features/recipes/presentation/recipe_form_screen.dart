@@ -142,7 +142,6 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
 
     setState(() {
       _selectedEquipment.add(entry.equipment);
-      // Pre-fill each active custom setting from its configured defaultValue.
       for (final setting in entry.settings) {
         if (!_settingValues.containsKey(setting.id) &&
             setting.defaultValue != null &&
@@ -222,7 +221,6 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
           );
         }
 
-        // Preserve any non-cleared historical soft-deleted setting values.
         final historical = _historicalByEquipment[eq.id] ?? const [];
         for (final item in historical) {
           valueEntities.add(
@@ -284,17 +282,19 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
     if (isEditing && !_hydrated) {
       final detailAsync = ref.watch(recipeDetailProvider(widget.recipeId!));
       return Scaffold(
-        appBar: AppBar(title: const Text('Edit Recipe')),
+        appBar: AppBar(title: const Text('Edit recipe')),
         body: AsyncValueWidget<RecipeDetail?>(
           value: detailAsync,
+          loadingLabel: 'Loading recipe...',
           errorMessage: 'Unable to load recipe.',
+          onRetry: () => ref.invalidate(recipeDetailProvider(widget.recipeId!)),
           data: (detail) {
             if (detail == null) {
               return EmptyStateView(
                 icon: Icons.menu_book_outlined,
                 title: 'Recipe not found',
                 subtitle: 'This recipe may have been deleted.',
-                actionLabel: 'Back to Recipes',
+                actionLabel: 'Back to recipes',
                 onAction: () => context.go('/recipes'),
               );
             }
@@ -310,7 +310,7 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(isEditing ? 'Edit Recipe' : 'New Recipe')),
+      appBar: AppBar(title: Text(isEditing ? 'Edit recipe' : 'New recipe')),
       body: _buildForm(
         isEditing: isEditing,
         equipmentAsync: equipmentAsync,
@@ -411,6 +411,15 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
                       ],
                       onChanged: (val) => setState(() => _selectedBeanId = val),
                     ),
+                    if (beansAsync.hasError) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      _InlineLoadError(
+                        message: 'Unable to load beans.',
+                        onRetry: () => ref.invalidate(
+                          beansListProvider(includeArchived: true),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -419,98 +428,128 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'CORE METRICS',
-                          style: AppTypography.microLabel(context),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                            vertical: AppSpacing.xs,
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpacing.md,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          Text(
+                            'CORE METRICS',
+                            style: AppTypography.microLabel(context),
                           ),
-                          decoration: BoxDecoration(
-                            color: colors.accentSubtle,
-                            borderRadius: AppRadius.smAll,
-                            border: AppRadius.hairlineBorder(colors.accent),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'RATIO',
+                                style: AppTypography.microLabel(context),
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Text(
+                                liveRatio,
+                                style: AppTypography.metricMedium(
+                                  context,
+                                  color: colors.accent,
+                                ),
+                              ),
+                            ],
                           ),
-                          child: Text(
-                            'RATIO  $liveRatio',
-                            style: AppTypography.metricSmall(
-                              context,
-                              color: colors.accent,
-                            ),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            controller: _doseController,
-                            decoration: const InputDecoration(
-                              labelText: 'Dose (g)',
-                              hintText: '18.0',
-                            ),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            onChanged: (_) => setState(() {}),
-                            validator: (v) {
-                              if (v == null || v.trim().isEmpty) return null;
-                              final n = double.tryParse(v.trim());
-                              if (n == null || n <= 0) return 'Must be > 0';
-                              return null;
-                            },
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final doseField = TextFormField(
+                          controller: _doseController,
+                          decoration: const InputDecoration(
+                            labelText: 'Dose (g)',
+                            hintText: '18.0',
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: TextFormField(
-                            controller: _yieldController,
-                            decoration: const InputDecoration(
-                              labelText: 'Yield (g)',
-                              hintText: '36.0',
-                            ),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            onChanged: (_) => setState(() {}),
-                            validator: (v) {
-                              if (v == null || v.trim().isEmpty) return null;
-                              final n = double.tryParse(v.trim());
-                              if (n == null || n <= 0) return 'Must be > 0';
-                              return null;
-                            },
+                          textInputAction: TextInputAction.next,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: TextFormField(
-                            controller: _timeController,
-                            decoration: const InputDecoration(
-                              labelText: 'Time (s)',
-                              hintText: '28',
-                            ),
-                            keyboardType: TextInputType.number,
-                            validator: (v) {
-                              if (v == null || v.trim().isEmpty) return null;
-                              final n = int.tryParse(v.trim());
-                              if (n == null || n <= 0) return 'Whole > 0';
-                              return null;
-                            },
+                          onChanged: (_) => setState(() {}),
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) return null;
+                            final n = double.tryParse(v.trim());
+                            if (n == null || n <= 0) return 'Must be > 0';
+                            return null;
+                          },
+                        );
+                        final yieldField = TextFormField(
+                          controller: _yieldController,
+                          decoration: const InputDecoration(
+                            labelText: 'Yield (g)',
+                            hintText: '36.0',
                           ),
-                        ),
-                      ],
+                          textInputAction: TextInputAction.next,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          onChanged: (_) => setState(() {}),
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) return null;
+                            final n = double.tryParse(v.trim());
+                            if (n == null || n <= 0) return 'Must be > 0';
+                            return null;
+                          },
+                        );
+                        final timeField = TextFormField(
+                          controller: _timeController,
+                          decoration: const InputDecoration(
+                            labelText: 'Time (s)',
+                            hintText: '28',
+                          ),
+                          textInputAction: TextInputAction.next,
+                          keyboardType: TextInputType.number,
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) return null;
+                            final n = int.tryParse(v.trim());
+                            if (n == null || n <= 0) return 'Whole > 0';
+                            return null;
+                          },
+                        );
+
+                        if (constraints.maxWidth < 420) {
+                          return Column(
+                            children: [
+                              doseField,
+                              const SizedBox(height: AppSpacing.md),
+                              yieldField,
+                              const SizedBox(height: AppSpacing.md),
+                              timeField,
+                            ],
+                          );
+                        }
+
+                        return Row(
+                          children: [
+                            Expanded(child: doseField),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(child: yieldField),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(child: timeField),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
+              if (equipmentAsync.hasError) ...[
+                _InlineLoadError(
+                  message: 'Unable to load equipment list.',
+                  onRetry: () =>
+                      ref.invalidate(equipmentListWithSettingsProvider()),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
               RecipeEquipmentPicker(
                 availableEquipment: allEquipment,
                 selectedEquipment: _selectedEquipment,
@@ -583,36 +622,66 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  OutlinedButton(
-                    onPressed: _saving
-                        ? null
-                        : () => context.go(
-                            isEditing
-                                ? '/recipes/${widget.recipeId}'
-                                : '/recipes',
-                          ),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  FilledButton(
-                    onPressed: _saving ? null : () => _save(allEquipment),
-                    child: Text(
-                      _saving
-                          ? 'Saving...'
-                          : isEditing
-                          ? 'Save Changes'
-                          : 'Save Recipe',
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: AppSpacing.md,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    OutlinedButton(
+                      onPressed: _saving
+                          ? null
+                          : () => context.go(
+                              isEditing
+                                  ? '/recipes/${widget.recipeId}'
+                                  : '/recipes',
+                            ),
+                      child: const Text('Cancel'),
                     ),
-                  ),
-                ],
+                    FilledButton(
+                      onPressed: _saving ? null : () => _save(allEquipment),
+                      child: Text(
+                        _saving
+                            ? 'Saving...'
+                            : isEditing
+                            ? 'Save changes'
+                            : 'Save recipe',
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _InlineLoadError extends StatelessWidget {
+  const new({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Icon(Icons.error_outline, size: 16, color: colors.danger),
+        Text(
+          message,
+          style: textTheme.bodySmall?.copyWith(color: colors.danger),
+        ),
+        TextButton(onPressed: onRetry, child: const Text('Try again')),
+      ],
     );
   }
 }

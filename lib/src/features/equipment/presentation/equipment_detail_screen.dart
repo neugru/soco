@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soco/src/core/domain/app_failure.dart';
 import 'package:soco/src/core/providers/repository_providers.dart';
 import 'package:soco/src/core/theme/theme.dart';
 import 'package:soco/src/core/widgets/widgets.dart';
@@ -25,17 +26,24 @@ class EquipmentDetailScreen extends ConsumerWidget {
     EquipmentWithSettings detail,
   ) async {
     final nextArchived = !detail.equipment.archived;
-    await ref
-        .read(equipmentRepositoryProvider)
-        .setArchived(equipmentId, archived: nextArchived);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            nextArchived ? 'Equipment archived.' : 'Equipment restored.',
+    try {
+      await ref
+          .read(equipmentRepositoryProvider)
+          .setArchived(equipmentId, archived: nextArchived);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              nextArchived ? 'Equipment archived.' : 'Equipment restored.',
+            ),
           ),
-        ),
-      );
+        );
+      }
+    } on AppFailure catch (failure) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
     }
   }
 
@@ -56,9 +64,16 @@ class EquipmentDetailScreen extends ConsumerWidget {
     );
     if (!confirmed) return;
 
-    await ref.read(equipmentRepositoryProvider).softDelete(equipmentId);
-    if (context.mounted) {
-      context.go('/equipment');
+    try {
+      await ref.read(equipmentRepositoryProvider).softDelete(equipmentId);
+      if (context.mounted) {
+        context.go('/equipment');
+      }
+    } on AppFailure catch (failure) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
     }
   }
 
@@ -69,7 +84,9 @@ class EquipmentDetailScreen extends ConsumerWidget {
 
     return AsyncValueWidget<EquipmentWithSettings?>(
       value: detailAsync,
+      loadingLabel: 'Loading equipment...',
       errorMessage: 'Unable to load equipment details.',
+      onRetry: () => ref.invalidate(equipmentDetailProvider(equipmentId)),
       data: (detail) {
         if (detail == null) {
           return Scaffold(
@@ -78,7 +95,7 @@ class EquipmentDetailScreen extends ConsumerWidget {
               icon: Icons.coffee_maker_outlined,
               title: 'Equipment not found',
               subtitle: 'This equipment item may have been deleted.',
-              actionLabel: 'Back to Equipment',
+              actionLabel: 'Back to equipment',
               onAction: () => context.go('/equipment'),
             ),
           );
@@ -166,10 +183,12 @@ class EquipmentDetailScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Icon(eq.type.icon, color: colors.accent),
-                            const SizedBox(width: AppSpacing.sm),
                             Text(
                               eq.type.label.toUpperCase(),
                               style: AppTypography.microLabel(
@@ -177,13 +196,11 @@ class EquipmentDetailScreen extends ConsumerWidget {
                                 color: colors.accent,
                               ),
                             ),
-                            if (eq.archived) ...[
-                              const SizedBox(width: AppSpacing.sm),
+                            if (eq.archived)
                               Text(
-                                '• ARCHIVED',
+                                '· ARCHIVED',
                                 style: AppTypography.microLabel(context),
                               ),
-                            ],
                           ],
                         ),
                         const SizedBox(height: AppSpacing.sm),
@@ -197,20 +214,26 @@ class EquipmentDetailScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'CUSTOM SETTINGS',
-                        style: AppTypography.microLabel(context),
-                      ),
-                      TextButton.icon(
-                        onPressed: () =>
-                            context.go('/equipment/$equipmentId/edit'),
-                        icon: const Icon(Icons.tune, size: 18),
-                        label: const Text('Configure'),
-                      ),
-                    ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        Text(
+                          'CUSTOM SETTINGS',
+                          style: AppTypography.microLabel(context),
+                        ),
+                        TextButton.icon(
+                          onPressed: () =>
+                              context.go('/equipment/$equipmentId/edit'),
+                          icon: const Icon(Icons.tune, size: 18),
+                          label: const Text('Configure'),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   if (detail.settings.isEmpty)
@@ -240,7 +263,11 @@ class EquipmentDetailScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.sm),
                   AsyncValueWidget<List<Recipe>>(
                     value: recipesAsync,
+                    loadingLabel: 'Loading linked recipes...',
                     errorMessage: 'Unable to load linked recipes.',
+                    onRetry: () => ref.invalidate(
+                      recipesForEquipmentProvider(equipmentId),
+                    ),
                     data: (recipes) {
                       if (recipes.isEmpty) {
                         return HairlineCard(

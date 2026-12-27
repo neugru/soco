@@ -192,17 +192,20 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
         equipmentDetailProvider(widget.equipmentId!),
       );
       return Scaffold(
-        appBar: AppBar(title: const Text('Edit Equipment')),
+        appBar: AppBar(title: const Text('Edit equipment')),
         body: AsyncValueWidget<EquipmentWithSettings?>(
           value: asyncDetail,
+          loadingLabel: 'Loading equipment...',
           errorMessage: 'Unable to load equipment.',
+          onRetry: () =>
+              ref.invalidate(equipmentDetailProvider(widget.equipmentId!)),
           data: (detail) {
             if (detail == null) {
               return EmptyStateView(
                 icon: Icons.coffee_maker_outlined,
                 title: 'Equipment not found',
                 subtitle: 'This equipment item may have been deleted.',
-                actionLabel: 'Back to Equipment',
+                actionLabel: 'Back to equipment',
                 onAction: () => context.go('/equipment'),
               );
             }
@@ -215,7 +218,7 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit Equipment' : 'New Equipment'),
+        title: Text(isEditing ? 'Edit equipment' : 'New equipment'),
       ),
       body: _buildFormBody(isEditing: isEditing),
     );
@@ -301,31 +304,35 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
                 onRemove: _removeSetting,
               ),
               const SizedBox(height: AppSpacing.xl),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  OutlinedButton(
-                    onPressed: _saving
-                        ? null
-                        : () => context.go(
-                            isEditing
-                                ? '/equipment/${widget.equipmentId}'
-                                : '/equipment',
-                          ),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  FilledButton(
-                    onPressed: _saving ? null : _save,
-                    child: Text(
-                      _saving
-                          ? 'Saving...'
-                          : isEditing
-                          ? 'Save Changes'
-                          : 'Save Equipment',
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: AppSpacing.md,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    OutlinedButton(
+                      onPressed: _saving
+                          ? null
+                          : () => context.go(
+                              isEditing
+                                  ? '/equipment/${widget.equipmentId}'
+                                  : '/equipment',
+                            ),
+                      child: const Text('Cancel'),
                     ),
-                  ),
-                ],
+                    FilledButton(
+                      onPressed: _saving ? null : _save,
+                      child: Text(
+                        _saving
+                            ? 'Saving...'
+                            : isEditing
+                            ? 'Save changes'
+                            : 'Save equipment',
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

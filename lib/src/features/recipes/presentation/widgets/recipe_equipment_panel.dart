@@ -40,7 +40,6 @@ class RecipeEquipmentPanel extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: colors.surfaceMuted,
                       borderRadius: AppRadius.smAll,
-                      border: AppRadius.hairlineBorder(colors.border),
                     ),
                     child: Icon(
                       equipment?.type.icon ?? Icons.coffee_maker_outlined,

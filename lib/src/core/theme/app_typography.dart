@@ -2,6 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:soco/src/core/theme/app_colors.dart';
 
 /// Swiss typographic scale with tabular figures for precision barista metrics.
+///
+/// Uses the platform Neo-Grotesk system sans-serif stack (`SF Pro`,
+/// `Cantarell`, `Roboto`, `Segoe UI`) with `FontFeature.tabularFigures()` on
+/// numerical readouts to stay crisp and offline-native without bundling webfont
+/// payloads. [microLabel] is reserved strictly for short fixed instrument
+/// headers (e.g. `DOSE`, `YIELD`), never dynamic user-entered names.
 abstract final class AppTypography {
   /// Font feature list enforcing fixed-width aligned numerals.
   static const List<FontFeature> tabularFeatures = [
@@ -54,7 +60,7 @@ abstract final class AppTypography {
         color: colors.inkPrimary,
       ),
       bodyLarge: TextStyle(
-        fontSize: 15,
+        fontSize: 16,
         fontWeight: FontWeight.w400,
         height: 1.45,
         color: colors.inkPrimary,

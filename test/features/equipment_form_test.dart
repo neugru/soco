@@ -25,10 +25,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Navigate to Equipment -> Add Equipment.
+      // Navigate to Equipment -> Add equipment.
       await tester.tap(find.text('Equipment'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Add Equipment'));
+      await tester.tap(find.text('Add equipment'));
       await tester.pumpAndSettle();
 
       // Blank canvas invariant: zero forced settings exist initially.
@@ -43,7 +43,7 @@ void main() {
       );
 
       // Add first custom setting: Boiler Temp (Number, °C, default 93).
-      await tester.tap(find.text('Add Setting'));
+      await tester.tap(find.text('Add setting'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Setting name'),
@@ -57,17 +57,17 @@ void main() {
         find.widgetWithText(TextFormField, 'Default value (optional)'),
         '93',
       );
-      await tester.tap(find.widgetWithText(FilledButton, 'Add Setting'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Add setting'));
       await tester.pumpAndSettle();
 
-      // Add second custom setting: Steam Priority (Text).
-      await tester.tap(find.text('Add Setting'));
+      // Add second custom setting: Steam Mode (Text).
+      await tester.tap(find.text('Add setting'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Setting name'),
         'Steam Mode',
       );
-      await tester.tap(find.widgetWithText(FilledButton, 'Add Setting'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Add setting'));
       await tester.pumpAndSettle();
 
       expect(find.text('Boiler Temp'), findsOneWidget);
@@ -84,7 +84,7 @@ void main() {
       expect(find.text('Steam Mode'), findsOneWidget);
 
       // Save equipment and confirm detail page renders saved custom setting.
-      await tester.tap(find.text('Save Equipment'));
+      await tester.tap(find.text('Save equipment'));
       await tester.pumpAndSettle();
 
       expect(find.text('Lelit Mara X'), findsWidgets);
