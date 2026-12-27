@@ -9,12 +9,74 @@ namespace {
 constexpr char kWindowChromeChannel[] = "soco/window_chrome";
 constexpr char kLightBackgroundHex[] = "#F7F6F3";
 constexpr char kDarkBackgroundHex[] = "#111110";
+constexpr GdkRGBA kTransparentColor = {0.0, 0.0, 0.0, 0.0};
+constexpr GdkWindowState kUnroundedWindowStateMask =
+    static_cast<GdkWindowState>(
+        GDK_WINDOW_STATE_MAXIMIZED | GDK_WINDOW_STATE_FULLSCREEN |
+        GDK_WINDOW_STATE_TILED | GDK_WINDOW_STATE_TOP_TILED |
+        GDK_WINDOW_STATE_RIGHT_TILED | GDK_WINDOW_STATE_BOTTOM_TILED |
+        GDK_WINDOW_STATE_LEFT_TILED);
 
 constexpr char kLightChromeCss[] = R"(
 window.soco-window,
 window.soco-window:backdrop {
   background-color: #F7F6F3;
   color: #141413;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+window.soco-window.maximized,
+window.soco-window.maximized:backdrop,
+window.soco-window.tiled,
+window.soco-window.tiled:backdrop,
+window.soco-window.tiled-top,
+window.soco-window.tiled-top:backdrop,
+window.soco-window.tiled-right,
+window.soco-window.tiled-right:backdrop,
+window.soco-window.tiled-bottom,
+window.soco-window.tiled-bottom:backdrop,
+window.soco-window.tiled-left,
+window.soco-window.tiled-left:backdrop,
+window.soco-window.fullscreen,
+window.soco-window.fullscreen:backdrop,
+window.soco-window.solid-csd,
+window.soco-window.solid-csd:backdrop,
+window.soco-window.ssd,
+window.soco-window.ssd:backdrop,
+window.soco-window.soco-unrounded,
+window.soco-window.soco-unrounded:backdrop {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+window.soco-window.csd decoration,
+window.soco-window.csd decoration:backdrop {
+  border-radius: 12px;
+}
+window.soco-window.maximized decoration,
+window.soco-window.maximized decoration:backdrop,
+window.soco-window.tiled decoration,
+window.soco-window.tiled decoration:backdrop,
+window.soco-window.tiled-top decoration,
+window.soco-window.tiled-top decoration:backdrop,
+window.soco-window.tiled-right decoration,
+window.soco-window.tiled-right decoration:backdrop,
+window.soco-window.tiled-bottom decoration,
+window.soco-window.tiled-bottom decoration:backdrop,
+window.soco-window.tiled-left decoration,
+window.soco-window.tiled-left decoration:backdrop,
+window.soco-window.fullscreen decoration,
+window.soco-window.fullscreen decoration:backdrop,
+window.soco-window.solid-csd decoration,
+window.soco-window.solid-csd decoration:backdrop,
+window.soco-window.ssd decoration,
+window.soco-window.ssd decoration:backdrop,
+window.soco-window.soco-unrounded decoration,
+window.soco-window.soco-unrounded decoration:backdrop {
+  border-radius: 0;
 }
 headerbar.soco-headerbar {
   background-color: #F7F6F3;
@@ -24,6 +86,8 @@ headerbar.soco-headerbar {
   border-left: none;
   border-right: none;
   border-bottom: 1px solid #D8D5CE;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
   box-shadow: none;
   text-shadow: none;
   -gtk-icon-shadow: none;
@@ -33,7 +97,32 @@ headerbar.soco-headerbar:backdrop {
   background-image: none;
   color: #66645E;
   border-bottom-color: #D8D5CE;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
   box-shadow: none;
+}
+window.soco-window.maximized headerbar.soco-headerbar,
+window.soco-window.maximized headerbar.soco-headerbar:backdrop,
+window.soco-window.tiled headerbar.soco-headerbar,
+window.soco-window.tiled headerbar.soco-headerbar:backdrop,
+window.soco-window.tiled-top headerbar.soco-headerbar,
+window.soco-window.tiled-top headerbar.soco-headerbar:backdrop,
+window.soco-window.tiled-right headerbar.soco-headerbar,
+window.soco-window.tiled-right headerbar.soco-headerbar:backdrop,
+window.soco-window.tiled-bottom headerbar.soco-headerbar,
+window.soco-window.tiled-bottom headerbar.soco-headerbar:backdrop,
+window.soco-window.tiled-left headerbar.soco-headerbar,
+window.soco-window.tiled-left headerbar.soco-headerbar:backdrop,
+window.soco-window.fullscreen headerbar.soco-headerbar,
+window.soco-window.fullscreen headerbar.soco-headerbar:backdrop,
+window.soco-window.solid-csd headerbar.soco-headerbar,
+window.soco-window.solid-csd headerbar.soco-headerbar:backdrop,
+window.soco-window.ssd headerbar.soco-headerbar,
+window.soco-window.ssd headerbar.soco-headerbar:backdrop,
+window.soco-window.soco-unrounded headerbar.soco-headerbar,
+window.soco-window.soco-unrounded headerbar.soco-headerbar:backdrop {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 headerbar.soco-headerbar .title {
   color: #141413;
@@ -74,6 +163,61 @@ window.soco-window,
 window.soco-window:backdrop {
   background-color: #111110;
   color: #F2F0EB;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+window.soco-window.maximized,
+window.soco-window.maximized:backdrop,
+window.soco-window.tiled,
+window.soco-window.tiled:backdrop,
+window.soco-window.tiled-top,
+window.soco-window.tiled-top:backdrop,
+window.soco-window.tiled-right,
+window.soco-window.tiled-right:backdrop,
+window.soco-window.tiled-bottom,
+window.soco-window.tiled-bottom:backdrop,
+window.soco-window.tiled-left,
+window.soco-window.tiled-left:backdrop,
+window.soco-window.fullscreen,
+window.soco-window.fullscreen:backdrop,
+window.soco-window.solid-csd,
+window.soco-window.solid-csd:backdrop,
+window.soco-window.ssd,
+window.soco-window.ssd:backdrop,
+window.soco-window.soco-unrounded,
+window.soco-window.soco-unrounded:backdrop {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+window.soco-window.csd decoration,
+window.soco-window.csd decoration:backdrop {
+  border-radius: 12px;
+}
+window.soco-window.maximized decoration,
+window.soco-window.maximized decoration:backdrop,
+window.soco-window.tiled decoration,
+window.soco-window.tiled decoration:backdrop,
+window.soco-window.tiled-top decoration,
+window.soco-window.tiled-top decoration:backdrop,
+window.soco-window.tiled-right decoration,
+window.soco-window.tiled-right decoration:backdrop,
+window.soco-window.tiled-bottom decoration,
+window.soco-window.tiled-bottom decoration:backdrop,
+window.soco-window.tiled-left decoration,
+window.soco-window.tiled-left decoration:backdrop,
+window.soco-window.fullscreen decoration,
+window.soco-window.fullscreen decoration:backdrop,
+window.soco-window.solid-csd decoration,
+window.soco-window.solid-csd decoration:backdrop,
+window.soco-window.ssd decoration,
+window.soco-window.ssd decoration:backdrop,
+window.soco-window.soco-unrounded decoration,
+window.soco-window.soco-unrounded decoration:backdrop {
+  border-radius: 0;
 }
 headerbar.soco-headerbar {
   background-color: #111110;
@@ -83,6 +227,8 @@ headerbar.soco-headerbar {
   border-left: none;
   border-right: none;
   border-bottom: 1px solid #2E2E2A;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
   box-shadow: none;
   text-shadow: none;
   -gtk-icon-shadow: none;
@@ -92,7 +238,32 @@ headerbar.soco-headerbar:backdrop {
   background-image: none;
   color: #8F8C84;
   border-bottom-color: #2E2E2A;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
   box-shadow: none;
+}
+window.soco-window.maximized headerbar.soco-headerbar,
+window.soco-window.maximized headerbar.soco-headerbar:backdrop,
+window.soco-window.tiled headerbar.soco-headerbar,
+window.soco-window.tiled headerbar.soco-headerbar:backdrop,
+window.soco-window.tiled-top headerbar.soco-headerbar,
+window.soco-window.tiled-top headerbar.soco-headerbar:backdrop,
+window.soco-window.tiled-right headerbar.soco-headerbar,
+window.soco-window.tiled-right headerbar.soco-headerbar:backdrop,
+window.soco-window.tiled-bottom headerbar.soco-headerbar,
+window.soco-window.tiled-bottom headerbar.soco-headerbar:backdrop,
+window.soco-window.tiled-left headerbar.soco-headerbar,
+window.soco-window.tiled-left headerbar.soco-headerbar:backdrop,
+window.soco-window.fullscreen headerbar.soco-headerbar,
+window.soco-window.fullscreen headerbar.soco-headerbar:backdrop,
+window.soco-window.solid-csd headerbar.soco-headerbar,
+window.soco-window.solid-csd headerbar.soco-headerbar:backdrop,
+window.soco-window.ssd headerbar.soco-headerbar,
+window.soco-window.ssd headerbar.soco-headerbar:backdrop,
+window.soco-window.soco-unrounded headerbar.soco-headerbar,
+window.soco-window.soco-unrounded headerbar.soco-headerbar:backdrop {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 headerbar.soco-headerbar .title {
   color: #F2F0EB;
@@ -177,11 +348,90 @@ struct _MyApplication {
   FlView* view;
   GtkCssProvider* css_provider;
   FlMethodChannel* window_chrome_channel;
+  gboolean has_rgba_visual;
+  gboolean rgba_enabled;
+  gboolean is_dark;
+  gboolean is_rounded;
+  GdkWindowState window_state;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
+static gboolean compute_is_window_rounded(MyApplication* self) {
+  return self->rgba_enabled &&
+         ((self->window_state & kUnroundedWindowStateMask) == 0);
+}
+
+static void sync_unrounded_style_class(MyApplication* self) {
+  if (self->window == nullptr) {
+    return;
+  }
+  GtkStyleContext* context =
+      gtk_widget_get_style_context(GTK_WIDGET(self->window));
+  if (self->rgba_enabled) {
+    gtk_style_context_remove_class(context, "soco-unrounded");
+  } else {
+    gtk_style_context_add_class(context, "soco-unrounded");
+  }
+}
+
+static void notify_window_rounded_changed(MyApplication* self) {
+  if (self->window_chrome_channel == nullptr) {
+    return;
+  }
+  g_autoptr(FlValue) args = fl_value_new_bool(self->is_rounded);
+  fl_method_channel_invoke_method(self->window_chrome_channel,
+                                  "setWindowRounded", args, nullptr, nullptr,
+                                  nullptr);
+}
+
+static void update_window_rounded_state(MyApplication* self,
+                                        gboolean notify_dart) {
+  gboolean next_rounded = compute_is_window_rounded(self);
+  if (self->is_rounded == next_rounded) {
+    return;
+  }
+  self->is_rounded = next_rounded;
+  if (notify_dart) {
+    notify_window_rounded_changed(self);
+  }
+}
+
+static void apply_fl_view_background(MyApplication* self) {
+  if (self->view == nullptr) {
+    return;
+  }
+  if (self->rgba_enabled) {
+    fl_view_set_background_color(self->view, &kTransparentColor);
+    return;
+  }
+  GdkRGBA background_color = {0.0, 0.0, 0.0, 1.0};
+  gdk_rgba_parse(&background_color,
+                 self->is_dark ? kDarkBackgroundHex : kLightBackgroundHex);
+  fl_view_set_background_color(self->view, &background_color);
+}
+
+static void composited_changed_cb(MyApplication* self, GdkScreen* screen) {
+  self->rgba_enabled =
+      self->has_rgba_visual && gdk_screen_is_composited(screen);
+  sync_unrounded_style_class(self);
+  apply_fl_view_background(self);
+  update_window_rounded_state(self, TRUE);
+}
+
+static gboolean window_state_event_cb(GtkWidget* widget,
+                                      GdkEventWindowState* event,
+                                      gpointer user_data) {
+  (void)widget;
+  MyApplication* self = MY_APPLICATION(user_data);
+  self->window_state = event->new_window_state;
+  update_window_rounded_state(self, TRUE);
+  return FALSE;
+}
+
 static void apply_window_chrome_theme(MyApplication* self, gboolean is_dark) {
+  self->is_dark = is_dark;
+
   GtkSettings* gtk_settings = gtk_settings_get_default();
   if (gtk_settings != nullptr) {
     g_object_set(gtk_settings, "gtk-application-prefer-dark-theme", is_dark,
@@ -196,12 +446,7 @@ static void apply_window_chrome_theme(MyApplication* self, gboolean is_dark) {
     }
   }
 
-  if (self->view != nullptr) {
-    GdkRGBA background_color;
-    gdk_rgba_parse(&background_color,
-                   is_dark ? kDarkBackgroundHex : kLightBackgroundHex);
-    fl_view_set_background_color(self->view, &background_color);
-  }
+  apply_fl_view_background(self);
 }
 
 static void window_chrome_method_call_cb(FlMethodChannel* channel,
@@ -210,8 +455,9 @@ static void window_chrome_method_call_cb(FlMethodChannel* channel,
   (void)channel;
   MyApplication* self = MY_APPLICATION(user_data);
   g_autoptr(FlMethodResponse) response = nullptr;
+  const gchar* method = fl_method_call_get_name(method_call);
 
-  if (g_strcmp0(fl_method_call_get_name(method_call), "setBrightness") == 0) {
+  if (g_strcmp0(method, "setBrightness") == 0) {
     FlValue* args = fl_method_call_get_args(method_call);
     const gchar* mode = nullptr;
     if (args != nullptr && fl_value_get_type(args) == FL_VALUE_TYPE_STRING) {
@@ -220,14 +466,19 @@ static void window_chrome_method_call_cb(FlMethodChannel* channel,
 
     if (g_strcmp0(mode, "dark") == 0) {
       apply_window_chrome_theme(self, TRUE);
-      response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+      g_autoptr(FlValue) result = fl_value_new_bool(self->is_rounded);
+      response = FL_METHOD_RESPONSE(fl_method_success_response_new(result));
     } else if (g_strcmp0(mode, "light") == 0) {
       apply_window_chrome_theme(self, FALSE);
-      response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+      g_autoptr(FlValue) result = fl_value_new_bool(self->is_rounded);
+      response = FL_METHOD_RESPONSE(fl_method_success_response_new(result));
     } else {
       response = FL_METHOD_RESPONSE(fl_method_error_response_new(
           "INVALID_ARGUMENT", "Expected 'light' or 'dark'.", nullptr));
     }
+  } else if (g_strcmp0(method, "getWindowRounded") == 0) {
+    g_autoptr(FlValue) result = fl_value_new_bool(self->is_rounded);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(result));
   } else {
     response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
   }
@@ -240,8 +491,13 @@ static void window_chrome_method_call_cb(FlMethodChannel* channel,
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
-  (void)self;
-  gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
+  GtkWidget* toplevel = gtk_widget_get_toplevel(GTK_WIDGET(view));
+  gtk_widget_show(toplevel);
+  GdkWindow* gdk_window = gtk_widget_get_window(toplevel);
+  if (gdk_window != nullptr) {
+    self->window_state = gdk_window_get_state(gdk_window);
+    update_window_rounded_state(self, TRUE);
+  }
 }
 
 // Implements GApplication::activate.
@@ -251,6 +507,26 @@ static void my_application_activate(GApplication* application) {
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   self->window = window;
+
+  GdkScreen* screen = gtk_window_get_screen(window);
+  if (screen == nullptr) {
+    screen = gdk_screen_get_default();
+  }
+  self->has_rgba_visual = FALSE;
+  self->rgba_enabled = FALSE;
+  self->window_state = static_cast<GdkWindowState>(0);
+  if (screen != nullptr) {
+    GdkVisual* rgba_visual = gdk_screen_get_rgba_visual(screen);
+    if (rgba_visual != nullptr) {
+      gtk_widget_set_visual(GTK_WIDGET(window), rgba_visual);
+      self->has_rgba_visual = TRUE;
+      self->rgba_enabled = gdk_screen_is_composited(screen);
+    }
+    g_signal_connect_object(screen, "composited-changed",
+                            G_CALLBACK(composited_changed_cb), self,
+                            G_CONNECT_SWAPPED);
+  }
+
   gtk_window_set_default_size(window, 1280, 720);
   GdkGeometry geometry = {};
   geometry.min_width = 360;
@@ -259,6 +535,11 @@ static void my_application_activate(GApplication* application) {
   gtk_window_set_title(window, "Soco");
   gtk_style_context_add_class(gtk_widget_get_style_context(GTK_WIDGET(window)),
                               "soco-window");
+  sync_unrounded_style_class(self);
+  update_window_rounded_state(self, FALSE);
+  g_signal_connect_object(window, "window-state-event",
+                          G_CALLBACK(window_state_event_cb), self,
+                          static_cast<GConnectFlags>(0));
 
   GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
   self->header_bar = header_bar;
@@ -271,7 +552,6 @@ static void my_application_activate(GApplication* application) {
 
   g_clear_object(&self->css_provider);
   self->css_provider = gtk_css_provider_new();
-  GdkScreen* screen = gdk_screen_get_default();
   if (screen != nullptr) {
     gtk_style_context_add_provider_for_screen(
         screen, GTK_STYLE_PROVIDER(self->css_provider),
@@ -348,6 +628,11 @@ static void my_application_dispose(GObject* object) {
   self->window = nullptr;
   self->header_bar = nullptr;
   self->view = nullptr;
+  self->has_rgba_visual = FALSE;
+  self->rgba_enabled = FALSE;
+  self->is_dark = FALSE;
+  self->is_rounded = FALSE;
+  self->window_state = static_cast<GdkWindowState>(0);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 
@@ -360,7 +645,13 @@ static void my_application_class_init(MyApplicationClass* klass) {
   G_OBJECT_CLASS(klass)->dispose = my_application_dispose;
 }
 
-static void my_application_init(MyApplication* self) {}
+static void my_application_init(MyApplication* self) {
+  self->has_rgba_visual = FALSE;
+  self->rgba_enabled = FALSE;
+  self->is_dark = FALSE;
+  self->is_rounded = FALSE;
+  self->window_state = static_cast<GdkWindowState>(0);
+}
 
 MyApplication* my_application_new() {
   // Set the program name to the application ID, which helps various systems

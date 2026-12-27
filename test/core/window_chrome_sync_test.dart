@@ -43,6 +43,9 @@ void main() {
     'SocoApp syncs Linux window chrome channel and AnnotatedRegion when '
     'switching Light, Dark, and System themes',
     (tester) async {
+      debugIsLinuxOverride = true;
+      addTearDown(() => debugIsLinuxOverride = null);
+
       tester.view.physicalSize = const Size(1200, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -140,4 +143,182 @@ void main() {
       );
     },
   );
+
+  group('Linux bottom-corner clipping', () {
+    Future<void> dispatchWindowRounded({required bool isRounded}) async {
+      final payload = const StandardMethodCodec().encodeMethodCall(
+        MethodCall('setWindowRounded', isRounded),
+      );
+      await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .handlePlatformMessage(
+            linuxWindowChromeChannel.name,
+            payload,
+            (_) {},
+          );
+    }
+
+    testWidgets(
+      'clips bottom corners on Linux when unmaximized, switches background '
+      'with theme, and disables clipping without losing state when maximized',
+      (tester) async {
+        debugIsLinuxOverride = true;
+        addTearDown(() => debugIsLinuxOverride = null);
+
+        tester.view.physicalSize = const Size(1200, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        tester.platformDispatcher.platformBrightnessTestValue =
+            Brightness.light;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+              ..setMockMethodCallHandler(
+                linuxWindowChromeChannel,
+                (call) async => call.method == 'setBrightness' ? true : null,
+              );
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(
+            linuxWindowChromeChannel,
+            null,
+          ),
+        );
+
+        final store = InMemorySocoStore();
+        addTearDown(store.dispose);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: buildFakeRepositoryOverrides(store),
+            child: const SocoApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final clipFinder = find.byKey(linuxWindowClipKey);
+        expect(clipFinder, findsOneWidget);
+
+        var clip = tester.widget<ClipRRect>(clipFinder);
+        expect(
+          clip.borderRadius,
+          const BorderRadius.vertical(bottom: Radius.circular(12)),
+        );
+        expect(clip.clipBehavior, Clip.antiAlias);
+        expect(
+          (clip.child! as ColoredBox).color,
+          AppColorTokens.light.background,
+        );
+
+        // Navigate to Settings and switch to Dark theme.
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationRail),
+            matching: find.text('Settings'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Dark'));
+        await tester.pumpAndSettle();
+
+        clip = tester.widget<ClipRRect>(clipFinder);
+        expect(
+          (clip.child! as ColoredBox).color,
+          AppColorTokens.dark.background,
+        );
+
+        // Simulate maximizing/tiling/fullscreening via GTK runner push.
+        await dispatchWindowRounded(isRounded: false);
+        await tester.pump();
+
+        clip = tester.widget<ClipRRect>(clipFinder);
+        expect(clip.borderRadius, BorderRadius.zero);
+        expect(clip.clipBehavior, Clip.none);
+        // Active Settings tab state must remain intact (no remount).
+        expect(find.text('APPEARANCE'), findsOneWidget);
+
+        // Simulate restoring floating window state.
+        await dispatchWindowRounded(isRounded: true);
+        await tester.pump();
+
+        clip = tester.widget<ClipRRect>(clipFinder);
+        expect(clip.borderRadius, AppRadius.linuxWindowBottom);
+        expect(clip.clipBehavior, Clip.antiAlias);
+      },
+    );
+
+    testWidgets(
+      'starts unclipped on Linux when host reports already maximized/tiled',
+      (tester) async {
+        debugIsLinuxOverride = true;
+        addTearDown(() => debugIsLinuxOverride = null);
+
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+              ..setMockMethodCallHandler(
+                linuxWindowChromeChannel,
+                (call) async => call.method == 'setBrightness' ? false : null,
+              );
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(
+            linuxWindowChromeChannel,
+            null,
+          ),
+        );
+
+        final store = InMemorySocoStore();
+        addTearDown(store.dispose);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: buildFakeRepositoryOverrides(store),
+            child: const SocoApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final clip = tester.widget<ClipRRect>(find.byKey(linuxWindowClipKey));
+        expect(clip.borderRadius, BorderRadius.zero);
+        expect(clip.clipBehavior, Clip.none);
+      },
+    );
+
+    testWidgets(
+      'leaves non-Linux platforms untouched with zero clipping or IPC calls',
+      (tester) async {
+        debugIsLinuxOverride = false;
+        addTearDown(() => debugIsLinuxOverride = null);
+
+        final recordedCalls = <String>[];
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+              ..setMockMethodCallHandler(linuxWindowChromeChannel, (
+                call,
+              ) async {
+                recordedCalls.add(call.method);
+                return null;
+              });
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(
+            linuxWindowChromeChannel,
+            null,
+          ),
+        );
+
+        final store = InMemorySocoStore();
+        addTearDown(store.dispose);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: buildFakeRepositoryOverrides(store),
+            child: const SocoApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(linuxWindowClipKey), findsNothing);
+        expect(recordedCalls, isEmpty);
+      },
+    );
+  });
 }

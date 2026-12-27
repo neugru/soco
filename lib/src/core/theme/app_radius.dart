@@ -14,6 +14,9 @@ abstract final class AppRadius {
   /// 10dp corner radius for modal sheets and dialogs.
   static const double lg = 10;
 
+  /// 12dp desktop window corner radius matching GNOME client-side decorations.
+  static const double windowCorner = 12;
+
   /// Full pill radius for compact status pills.
   static const double pill = 999;
 
@@ -31,6 +34,11 @@ abstract final class AppRadius {
 
   /// Border radius preset for dialogs.
   static final BorderRadius lgAll = BorderRadius.circular(lg);
+
+  /// Bottom-only 12dp [BorderRadius] used to clip the Linux desktop viewport.
+  static const BorderRadius linuxWindowBottom = BorderRadius.vertical(
+    bottom: Radius.circular(windowCorner),
+  );
 
   /// Border radius preset for pill badges.
   static final BorderRadius pillAll = BorderRadius.circular(pill);

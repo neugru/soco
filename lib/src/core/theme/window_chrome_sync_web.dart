@@ -34,11 +34,16 @@ String _toCssHex(Color color) {
   return '#${rgb.toRadixString(16).padLeft(6, '0').toUpperCase()}';
 }
 
+/// Whether the current platform uses Linux desktop bottom-corner clipping.
+bool get usesLinuxWindowRounding => false;
+
+void _noop() {}
+
 /// Synchronizes browser `<meta name="theme-color">` tags and document
 /// background with Soco's active [brightness].
-Future<void> syncPlatformWindowChrome(Brightness brightness) async {
+Future<bool?> syncPlatformWindowChrome(Brightness brightness) async {
   final doc = _document;
-  if (doc == null) return;
+  if (doc == null) return false;
 
   final isDark = brightness == Brightness.dark;
   final bgColor = isDark
@@ -73,4 +78,10 @@ Future<void> syncPlatformWindowChrome(Brightness brightness) async {
       head.appendChild(meta);
     }
   }
+
+  return false;
 }
+
+/// No-op on Web; Linux window corner state is only emitted on Linux desktop.
+VoidCallback listenLinuxWindowRoundedChanged(ValueChanged<bool> onChanged) =>
+    _noop;
