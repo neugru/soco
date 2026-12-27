@@ -276,7 +276,9 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.recipeId != null;
-    final equipmentAsync = ref.watch(equipmentListWithSettingsProvider());
+    final equipmentAsync = ref.watch(
+      equipmentListWithSettingsProvider(includeArchived: true),
+    );
     final beansAsync = ref.watch(beansListProvider(includeArchived: true));
 
     if (isEditing && !_hydrated) {
@@ -328,6 +330,14 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final allEquipment =
         equipmentAsync.asData?.value ?? const <EquipmentWithSettings>[];
+    final selectedEquipmentIds = _selectedEquipment.map((e) => e.id).toSet();
+    final selectableEquipment = allEquipment
+        .where(
+          (entry) =>
+              !entry.equipment.archived ||
+              selectedEquipmentIds.contains(entry.equipment.id),
+        )
+        .toList();
     final allBeans = beansAsync.asData?.value ?? const <Bean>[];
     final selectableBeans = allBeans
         .where((b) => !b.archived || b.id == _selectedBeanId)
@@ -545,13 +555,14 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
               if (equipmentAsync.hasError) ...[
                 _InlineLoadError(
                   message: 'Unable to load equipment list.',
-                  onRetry: () =>
-                      ref.invalidate(equipmentListWithSettingsProvider()),
+                  onRetry: () => ref.invalidate(
+                    equipmentListWithSettingsProvider(includeArchived: true),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],
               RecipeEquipmentPicker(
-                availableEquipment: allEquipment,
+                availableEquipment: selectableEquipment,
                 selectedEquipment: _selectedEquipment,
                 onAttach: _attachEquipment,
                 onDetach: _detachEquipment,

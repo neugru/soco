@@ -50,7 +50,7 @@ class _BeansListScreenState extends ConsumerState<BeansListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Beans'),
+        title: Text(_showArchived ? 'Archived beans' : 'Beans'),
         actions: [
           ArchiveFilterButton(
             showArchived: _showArchived,
@@ -98,20 +98,40 @@ class _BeansListScreenState extends ConsumerState<BeansListScreen> {
                   beansListProvider(includeArchived: _showArchived),
                 ),
                 data: (beans) {
-                  final filtered = beans.where(_matchesQuery).toList();
+                  final scoped = _showArchived
+                      ? beans.where((b) => b.archived).toList()
+                      : beans;
+                  final filtered = scoped.where(_matchesQuery).toList();
                   if (filtered.isEmpty) {
+                    if (_showArchived) {
+                      return EmptyStateView(
+                        icon: scoped.isEmpty
+                            ? Icons.inventory_2_outlined
+                            : Icons.grain_outlined,
+                        title: scoped.isEmpty
+                            ? 'No archived beans'
+                            : 'No matching archived beans',
+                        subtitle: scoped.isEmpty
+                            ? 'Archived beans will appear here.'
+                            : 'Try a different search term.',
+                        actionLabel: scoped.isEmpty ? 'Show active' : null,
+                        onAction: scoped.isEmpty
+                            ? () => setState(() => _showArchived = false)
+                            : null,
+                      );
+                    }
+
                     return EmptyStateView(
                       icon: Icons.grain_outlined,
-                      title: beans.isEmpty
+                      title: scoped.isEmpty
                           ? 'No beans yet'
                           : 'No matching beans',
-                      subtitle: beans.isEmpty
+                      subtitle: scoped.isEmpty
                           ? 'Track roasters, origins, roast dates, and bag '
                                 'weights to reuse across your recipes.'
-                          : 'Try a different search term or include archived '
-                                'beans.',
-                      actionLabel: beans.isEmpty ? 'Add bean' : null,
-                      onAction: beans.isEmpty
+                          : 'Try a different search term.',
+                      actionLabel: scoped.isEmpty ? 'Add bean' : null,
+                      onAction: scoped.isEmpty
                           ? () => context.go('/beans/new')
                           : null,
                     );
@@ -214,23 +234,9 @@ class _BeanCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      bean.roaster,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: colors.accent,
-                      ),
-                    ),
-                    if (bean.archived)
-                      Text(
-                        'ARCHIVED',
-                        style: AppTypography.microLabel(context),
-                      ),
-                  ],
+                Text(
+                  bean.roaster,
+                  style: textTheme.labelMedium?.copyWith(color: colors.accent),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(bean.name, style: textTheme.titleMedium),

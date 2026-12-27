@@ -234,19 +234,22 @@ void main() {
       await tester.tap(eqShowArchived);
       await tester.pumpAndSettle();
 
-      final eqHideArchived = find.descendant(
+      final eqShowActive = find.descendant(
         of: find.byType(AppBar),
-        matching: find.byTooltip('Hide archived'),
+        matching: find.byTooltip('Show active'),
       );
-      expect(eqHideArchived, findsOneWidget);
+      expect(eqShowActive, findsOneWidget);
+      expect(find.text('Archived equipment'), findsOneWidget);
       final eqActiveIcon = tester.widget<Icon>(
         find.descendant(
-          of: eqHideArchived,
+          of: eqShowActive,
           matching: find.byIcon(Icons.inventory_2),
         ),
       );
       expect(eqActiveIcon.color, AppColorTokens.light.accent);
       expect(find.text('Old Blade Grinder'), findsOneWidget);
+      expect(find.text('Lelit Mara X'), findsNothing);
+      expect(find.text('ARCHIVED'), findsNothing);
 
       // Beans list: identical AppBar archive toggle immediately left of Add.
       await tester.tap(
@@ -286,19 +289,32 @@ void main() {
       await tester.tap(beanShowArchived);
       await tester.pumpAndSettle();
 
-      final beanHideArchived = find.descendant(
+      final beanShowActive = find.descendant(
         of: find.byType(AppBar),
-        matching: find.byTooltip('Hide archived'),
+        matching: find.byTooltip('Show active'),
       );
-      expect(beanHideArchived, findsOneWidget);
+      expect(beanShowActive, findsOneWidget);
+      expect(find.text('Archived beans'), findsOneWidget);
       final beanActiveIcon = tester.widget<Icon>(
         find.descendant(
-          of: beanHideArchived,
+          of: beanShowActive,
           matching: find.byIcon(Icons.inventory_2),
         ),
       );
       expect(beanActiveIcon.color, AppColorTokens.light.accent);
       expect(find.text('Retired Lot'), findsOneWidget);
+      expect(find.text('Kenya AA'), findsNothing);
+      expect(find.text('ARCHIVED'), findsNothing);
+
+      // Removing all archived items shows a clear archive empty state.
+      store.beans.remove('bean-archived');
+      store.notify();
+      await tester.pumpAndSettle();
+
+      expect(find.text('No archived beans'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Show active'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kenya AA'), findsOneWidget);
     },
   );
 

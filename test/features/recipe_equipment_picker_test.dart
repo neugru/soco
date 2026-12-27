@@ -55,10 +55,23 @@ void main() {
         find.widgetWithIcon(IconButton, Icons.help_outline),
         findsOneWidget,
       );
+      expect(find.byType(InputChip), findsNothing);
+      expect(find.byIcon(Icons.add_circle_outline), findsNWidgets(5));
+
+      final initialFirstRowTop = tester
+          .getTopLeft(find.text('Lelit Mara X'))
+          .dy;
 
       // Attach Espresso Machine -> blocks Brewer & All-in-One, allows Grinder.
       await tester.tap(find.text('Lelit Mara X'));
       await tester.pumpAndSettle();
+
+      // No chip bar appears above the list, so the first row does not shift.
+      expect(find.byType(InputChip), findsNothing);
+      expect(
+        tester.getTopLeft(find.text('Lelit Mara X')).dy,
+        initialFirstRowTop,
+      );
 
       expect(
         find.text('Unavailable: Espresso Machine already selected.'),
@@ -70,8 +83,12 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Blocked rows stay at full alpha (no Opacity dimming) for AA contrast.
+      // Blocked rows omit the trailing add button and stay at full alpha.
       expect(find.byType(Opacity), findsNothing);
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.byIcon(Icons.add_circle_outline), findsNWidgets(2));
+      expect(find.byTooltip('Attach Hario V60'), findsNothing);
+      expect(find.byTooltip('Attach Barista Express'), findsNothing);
 
       // Tapping blocked Brewer does not attach it.
       await tester.tap(find.text('Hario V60'));
@@ -86,6 +103,8 @@ void main() {
         find.text('Unavailable: Grinder already selected.'),
         findsOneWidget,
       );
+      expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
+      expect(find.byIcon(Icons.add_circle_outline), findsNothing);
 
       // Detach both and attach All-in-One -> blocks every other equipment item.
       await tester.tap(find.byTooltip('Detach Lelit Mara X'));
@@ -100,6 +119,44 @@ void main() {
         find.text('Unavailable: All-in-One already selected.'),
         findsNWidgets(4),
       );
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.byIcon(Icons.add_circle_outline), findsNothing);
     },
   );
+
+  testWidgets('labels attached archived equipment clearly in place', (
+    tester,
+  ) async {
+    final archivedEspresso = Equipment(
+      id: 'e-arch',
+      name: 'Gaggia Classic',
+      type: EquipmentType.espressoMachine,
+      archived: true,
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: RecipeEquipmentPicker(
+            availableEquipment: [
+              EquipmentWithSettings(
+                equipment: archivedEspresso,
+                settings: const [],
+              ),
+            ],
+            selectedEquipment: [archivedEspresso],
+            onAttach: (_) {},
+            onDetach: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Gaggia Classic'), findsOneWidget);
+    expect(find.text('Espresso Machine (archived) · Attached'), findsOneWidget);
+    expect(find.byTooltip('Detach Gaggia Classic'), findsOneWidget);
+  });
 }

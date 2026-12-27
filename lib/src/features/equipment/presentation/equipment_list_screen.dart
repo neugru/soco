@@ -32,7 +32,7 @@ class _EquipmentListScreenState extends ConsumerState<EquipmentListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Equipment'),
+        title: Text(_showArchived ? 'Archived equipment' : 'Equipment'),
         actions: [
           ArchiveFilterButton(
             showArchived: _showArchived,
@@ -68,25 +68,43 @@ class _EquipmentListScreenState extends ConsumerState<EquipmentListScreen> {
                   ),
                 ),
                 data: (items) {
+                  final scoped = _showArchived
+                      ? items.where((e) => e.equipment.archived).toList()
+                      : items;
                   final filtered = _selectedType == null
-                      ? items
-                      : items
+                      ? scoped
+                      : scoped
                             .where((e) => e.equipment.type == _selectedType)
                             .toList();
 
                   if (filtered.isEmpty) {
+                    if (_showArchived) {
+                      return EmptyStateView(
+                        icon: _selectedType?.icon ?? Icons.inventory_2_outlined,
+                        title: scoped.isEmpty
+                            ? 'No archived equipment'
+                            : 'No matching archived equipment',
+                        subtitle: scoped.isEmpty
+                            ? 'Archived equipment will appear here.'
+                            : 'Try selecting another type filter.',
+                        actionLabel: scoped.isEmpty ? 'Show active' : null,
+                        onAction: scoped.isEmpty
+                            ? () => setState(() => _showArchived = false)
+                            : null,
+                      );
+                    }
+
                     return EmptyStateView(
                       icon: _selectedType?.icon ?? Icons.coffee_maker_outlined,
-                      title: items.isEmpty
+                      title: scoped.isEmpty
                           ? 'No equipment yet'
                           : 'No matching equipment',
-                      subtitle: items.isEmpty
+                      subtitle: scoped.isEmpty
                           ? 'Add your machines, grinders, or brewers and '
                                 'define only the custom settings you use.'
-                          : 'Try selecting another type filter or showing '
-                                'archived equipment.',
-                      actionLabel: items.isEmpty ? 'Add equipment' : null,
-                      onAction: items.isEmpty
+                          : 'Try selecting another type filter.',
+                      actionLabel: scoped.isEmpty ? 'Add equipment' : null,
+                      onAction: scoped.isEmpty
                           ? () => context.go('/equipment/new')
                           : null,
                     );
@@ -242,32 +260,9 @@ class _EquipmentCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      eq.type.label.toUpperCase(),
-                      style: AppTypography.microLabel(context),
-                    ),
-                    if (eq.archived)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs,
-                          vertical: AppSpacing.xxs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceMuted,
-                          borderRadius: AppRadius.smAll,
-                          border: AppRadius.hairlineBorder(colors.border),
-                        ),
-                        child: Text(
-                          'ARCHIVED',
-                          style: AppTypography.microLabel(context),
-                        ),
-                      ),
-                  ],
+                Text(
+                  eq.type.label.toUpperCase(),
+                  style: AppTypography.microLabel(context),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(eq.name, style: textTheme.titleMedium),

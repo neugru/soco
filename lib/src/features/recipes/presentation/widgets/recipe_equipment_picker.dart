@@ -45,22 +45,6 @@ class RecipeEquipmentPicker extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (selectedEquipment.isNotEmpty) ...[
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final item in selectedEquipment)
-                InputChip(
-                  avatar: Icon(item.type.icon, size: 16),
-                  label: Text(item.name),
-                  deleteButtonTooltipMessage: 'Remove ${item.name}',
-                  onDeleted: () => onDetach(item.id),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
         if (availableEquipment.isEmpty)
           HairlineCard(
             backgroundColor: colors.surfaceMuted,
@@ -114,6 +98,9 @@ class _EquipmentCandidateTile extends StatelessWidget {
     );
 
     final isDisabled = !isSelected && !compat.isAllowed;
+    final typeLabel = eq.archived
+        ? '${eq.type.label} (archived)'
+        : eq.type.label;
 
     return ListTile(
       enabled: isSelected || compat.isAllowed,
@@ -134,10 +121,10 @@ class _EquipmentCandidateTile extends StatelessWidget {
       ),
       subtitle: Text(
         isSelected
-            ? '${eq.type.label} · Attached'
+            ? '$typeLabel · Attached'
             : isDisabled
             ? compat.blockReason ?? 'Unavailable'
-            : eq.type.label,
+            : typeLabel,
         style: isDisabled
             ? textTheme.bodySmall?.copyWith(color: colors.warning)
             : textTheme.bodySmall,
@@ -148,16 +135,13 @@ class _EquipmentCandidateTile extends StatelessWidget {
               tooltip: 'Detach ${eq.name}',
               icon: Icon(Icons.check_circle, color: colors.accent),
             )
-          : IconButton(
-              onPressed: compat.isAllowed ? onAttach : null,
-              tooltip: compat.isAllowed
-                  ? 'Attach ${eq.name}'
-                  : (compat.blockReason ?? 'Unavailable'),
-              icon: Icon(
-                Icons.add_circle_outline,
-                color: isDisabled ? colors.inkTertiary : null,
-              ),
-            ),
+          : compat.isAllowed
+          ? IconButton(
+              onPressed: onAttach,
+              tooltip: 'Attach ${eq.name}',
+              icon: const Icon(Icons.add_circle_outline),
+            )
+          : null,
       onTap: isSelected ? onDetach : (compat.isAllowed ? onAttach : null),
     );
   }

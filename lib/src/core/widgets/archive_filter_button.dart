@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:soco/src/core/theme/theme.dart';
 
-/// AppBar toggle button for showing or hiding archived items on list screens.
+/// AppBar toggle button for switching between active and archived-only views
+/// on list screens.
 class ArchiveFilterButton extends StatelessWidget {
-  /// Renders an accessible 48x48dp archive filter toggle.
+  /// Renders an accessible 48x48dp archive view toggle.
   const new({required this.showArchived, required this.onChanged, super.key});
 
-  /// Whether archived items are currently shown.
+  /// Whether the archived-only view is currently active.
   final bool showArchived;
 
   /// Invoked with the toggled value when activated.
@@ -19,7 +20,7 @@ class ArchiveFilterButton extends StatelessWidget {
     return IconButton(
       isSelected: showArchived,
       onPressed: () => onChanged(!showArchived),
-      tooltip: showArchived ? 'Hide archived' : 'Show archived',
+      tooltip: showArchived ? 'Show active' : 'Show archived',
       style:
           IconButton.styleFrom(
             minimumSize: const Size(
