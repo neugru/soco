@@ -59,3 +59,6 @@ key.properties
 *.sqlite-wal
 *.sqlite-shm
 *.db
+
+# AI artifacts
+anti-slop/
