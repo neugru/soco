@@ -6,11 +6,11 @@ soco ("The Social Coffee app") is a home barista app for managing equipment (wit
 
 - **Local feature branch only:** Never commit directly to `main`. Create or stay on a local feature branch (e.g., `feat/soco-mvp`).
 - **Explicit staging & local scratch hygiene:** `AGENTS.md`, `DESIGN.md`, and `.agents/` are shared project docs tracked in Git for collaborators. Still avoid blind `git add .` / `git add -A` — always stage explicit paths so local scratch/audit files (`anti-slop/`), secrets (`.env`, `env.json`, `*.pem`, keystores), and temporary artifacts are never committed.
-- **Never push, publish, or deploy builds (Hard Rule):**
-  - Do **not** run `git push`, open pull requests, tag releases, or publish GitHub Releases.
-  - Do **not** build-and-upload, submit, or publish any app/binary/container to the **Apple App Store, TestFlight, Google Play Store, F-Droid, pub.dev, Docker registries, Cloudflare Pages, GitHub Pages, Netlify**, or any other distribution channel.
-  - Do **not** run commands that deploy to or modify remote cloud services (e.g., `supabase db push`, `supabase functions deploy`, `fastlane`, store CLIs, hosting CLIs) unless the user explicitly asks in that turn.
-  - Local build checks only (e.g., `flutter build web --release`, `flutter build apk --debug`) are allowed for verification. Publishing/release decisions belong strictly to the user.
+- **Never push, open PRs, publish, or deploy on your own (Hard Rule):**
+  - Do **not** run `git push`, open pull requests, merge PRs, tag releases, or publish GitHub Releases unless the user **explicitly asks in that turn** (never push directly to `main` or force-push shared branches).
+  - Do **not** build-and-upload, submit, or publish any app/binary/container to the **Apple App Store, TestFlight, Google Play Store, F-Droid, pub.dev, Docker registries, Cloudflare Pages, GitHub Pages, Netlify**, or any other distribution channel unless the user **explicitly asks in that turn**.
+  - Do **not** run commands that deploy to or modify remote cloud services (e.g., `supabase db push`, `supabase functions deploy`, `fastlane`, store CLIs, hosting CLIs) unless the user **explicitly asks in that turn**.
+  - Local build checks (e.g., `flutter build web --release`, `flutter build apk --debug`) are always allowed for verification. Publishing and release decisions belong strictly to the user.
 - **Logical local commits:** Small, descriptive local commits on the feature branch are encouraged to separate completed phases/steps (using Conventional Commits style, e.g., `feat(beans): add drift schema and repository`).
 - **Automatic Versioning (`0.x.x` during development via `release-please`):**
   - `pubspec.yaml` stays in `0.x.x` until the user explicitly decides to promote to `1.0.0`.

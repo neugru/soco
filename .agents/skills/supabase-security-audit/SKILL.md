@@ -52,7 +52,7 @@ For every `CREATE TABLE` in `supabase/migrations/*.sql`:
 
 - `docker/nginx.conf` sets basic security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, sensible CSP starter) and SPA fallback for `go_router` routes.
 - `.github/workflows/` has no automatic store/hosting upload steps (App Store, TestFlight, Google Play, Docker registries, web hosts) enabled by default (`release.yml` only maintains `release-please` Release PRs and tags on merge).
-- Confirm git branch is a local feature branch, `main` is untouched, no local scratch/audit reports (`anti-slop/`) or secrets are staged/committed, and nothing was pushed or deployed.
+- Confirm git branch is a local feature branch, `main` is untouched, no local scratch/audit reports (`anti-slop/`) or secrets are staged/committed, and nothing was pushed or deployed without explicit user approval.
 
 ## Reporting
 
