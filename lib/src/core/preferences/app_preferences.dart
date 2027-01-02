@@ -26,8 +26,14 @@ class AppPreferences {
   /// Preference key storing the selected [ThemeMode] name.
   static const String themeModeKey = 'theme_mode';
 
+  /// Preference key storing whether bean list cards show extended details.
+  static const String beansCardDetailedKey = 'beans_card_detailed';
+
   /// Keys cached by [SharedPreferencesWithCache].
-  static const Set<String> allowedKeys = <String>{themeModeKey};
+  static const Set<String> allowedKeys = <String>{
+    themeModeKey,
+    beansCardDetailedKey,
+  };
 
   final SharedPreferencesWithCache? _prefs;
   final Map<String, Object>? _memoryStore;
@@ -64,6 +70,25 @@ class AppPreferences {
       await prefs.setString(themeModeKey, value);
     } else {
       _memoryStore?[themeModeKey] = value;
+    }
+  }
+
+  /// Reads whether bean list cards display extended details (defaults `true`).
+  bool loadBeansCardDetailed() {
+    final prefs = _prefs;
+    if (prefs != null) {
+      return prefs.getBool(beansCardDetailedKey) ?? true;
+    }
+    return (_memoryStore?[beansCardDetailedKey] as bool?) ?? true;
+  }
+
+  /// Persists whether bean list cards display extended details.
+  Future<void> saveBeansCardDetailed({required bool detailed}) async {
+    final prefs = _prefs;
+    if (prefs != null) {
+      await prefs.setBool(beansCardDetailedKey, detailed);
+    } else {
+      _memoryStore?[beansCardDetailedKey] = detailed;
     }
   }
 }

@@ -14,6 +14,8 @@ import 'package:soco/src/features/recipes/presentation/recipe_detail_screen.dart
 import 'package:soco/src/features/recipes/presentation/recipe_form_screen.dart';
 import 'package:soco/src/features/recipes/presentation/recipes_list_screen.dart';
 import 'package:soco/src/features/settings/presentation/account_settings_screen.dart';
+import 'package:soco/src/features/settings/presentation/appearance_settings_screen.dart';
+import 'package:soco/src/features/settings/presentation/data_settings_screen.dart';
 import 'package:soco/src/features/settings/presentation/privacy_settings_screen.dart';
 import 'package:soco/src/features/settings/presentation/settings_screen.dart';
 
@@ -143,6 +145,15 @@ GoRouter appRouter(Ref ref) {
                 path: '/settings',
                 builder: (context, state) => const SettingsScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'appearance',
+                    builder: (context, state) =>
+                        const AppearanceSettingsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'data',
+                    builder: (context, state) => const DataSettingsScreen(),
+                  ),
                   GoRoute(
                     path: 'account',
                     builder: (context, state) => const AccountSettingsScreen(),

@@ -252,3 +252,63 @@ final class RecipesForBeanFamily extends $Family
   @override
   String toString() => r'recipesForBeanProvider';
 }
+
+/// Controls and persists whether bean list cards render extended metadata.
+
+@ProviderFor(BeansCardDetailedController)
+final beansCardDetailedControllerProvider =
+    BeansCardDetailedControllerProvider._();
+
+/// Controls and persists whether bean list cards render extended metadata.
+final class BeansCardDetailedControllerProvider
+    extends $NotifierProvider<BeansCardDetailedController, bool> {
+  /// Controls and persists whether bean list cards render extended metadata.
+  BeansCardDetailedControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'beansCardDetailedControllerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$beansCardDetailedControllerHash();
+
+  @$internal
+  @override
+  BeansCardDetailedController create() => BeansCardDetailedController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$beansCardDetailedControllerHash() =>
+    r'815f5b3f70b6241be917da16519336f8425e7556';
+
+/// Controls and persists whether bean list cards render extended metadata.
+
+abstract class _$BeansCardDetailedController extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

@@ -10,6 +10,8 @@ import 'package:soco/src/core/widgets/widgets.dart';
 import 'package:soco/src/features/beans/presentation/bean_form_screen.dart';
 import 'package:soco/src/features/equipment/presentation/equipment_form_screen.dart';
 import 'package:soco/src/features/recipes/presentation/recipe_form_screen.dart';
+import 'package:soco/src/features/settings/presentation/appearance_settings_screen.dart';
+import 'package:soco/src/features/settings/presentation/data_settings_screen.dart';
 import 'package:soco/src/features/settings/presentation/settings_screen.dart';
 
 import '../fakes/fake_repositories.dart';
@@ -53,7 +55,7 @@ void main() {
       await tester.tap(settingsTab);
       await tester.pumpAndSettle();
 
-      expect(find.text('Theme mode'), findsOneWidget);
+      expect(find.text('Appearance'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -251,6 +253,8 @@ void main() {
         EquipmentFormScreen(),
         BeanFormScreen(),
         SettingsScreen(),
+        AppearanceSettingsScreen(),
+        DataSettingsScreen(),
       ]) {
         await tester.pumpWidget(
           ProviderScope(
