@@ -89,13 +89,15 @@ void main() {
         AppTheme.systemOverlayStyleFor(Brightness.light),
       );
 
-      // Navigate to Settings and switch explicitly to Dark.
+      // Navigate to Settings -> Appearance and switch explicitly to Dark.
       await tester.tap(
         find.descendant(
           of: find.byType(NavigationRail),
           matching: find.text('Settings'),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Appearance'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Dark'));
@@ -210,13 +212,15 @@ void main() {
           AppColorTokens.light.background,
         );
 
-        // Navigate to Settings and switch to Dark theme.
+        // Navigate to Settings -> Appearance and switch to Dark theme.
         await tester.tap(
           find.descendant(
             of: find.byType(NavigationRail),
             matching: find.text('Settings'),
           ),
         );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Appearance'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Dark'));
         await tester.pumpAndSettle();
@@ -234,8 +238,8 @@ void main() {
         clip = tester.widget<ClipRRect>(clipFinder);
         expect(clip.borderRadius, BorderRadius.zero);
         expect(clip.clipBehavior, Clip.none);
-        // Active Settings tab state must remain intact (no remount).
-        expect(find.text('APPEARANCE'), findsOneWidget);
+        // Active Appearance sub-page state must remain intact (no remount).
+        expect(find.text('THEME'), findsOneWidget);
 
         // Simulate restoring floating window state.
         await dispatchWindowRounded(isRounded: true);

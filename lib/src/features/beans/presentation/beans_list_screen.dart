@@ -6,7 +6,9 @@ import 'package:soco/src/core/domain/units.dart';
 import 'package:soco/src/core/theme/theme.dart';
 import 'package:soco/src/core/widgets/widgets.dart';
 import 'package:soco/src/features/beans/domain/bean.dart';
+import 'package:soco/src/features/beans/domain/roast_level.dart';
 import 'package:soco/src/features/beans/presentation/beans_providers.dart';
+import 'package:soco/src/features/beans/presentation/widgets/roast_level_widgets.dart';
 
 /// Separate Beans list screen with instant search and active/archived toggle.
 class BeansListScreen extends ConsumerStatefulWidget {
@@ -31,12 +33,14 @@ class _BeansListScreenState extends ConsumerState<BeansListScreen> {
   bool _matchesQuery(Bean bean) {
     final needle = _query.trim().toLowerCase();
     if (needle.isEmpty) return true;
+    final parsedRoast = RoastLevel.tryParse(bean.roastLevel);
     final haystack = [
       bean.roaster,
       bean.name,
       bean.origin ?? '',
       bean.process ?? '',
       bean.roastLevel ?? '',
+      parsedRoast?.label ?? '',
       bean.notes ?? '',
     ].join(' ').toLowerCase();
     return haystack.contains(needle);
@@ -47,6 +51,7 @@ class _BeansListScreenState extends ConsumerState<BeansListScreen> {
     final beansAsync = ref.watch(
       beansListProvider(includeArchived: _showArchived),
     );
+    final showDetails = ref.watch(beansCardDetailedControllerProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -150,6 +155,7 @@ class _BeansListScreenState extends ConsumerState<BeansListScreen> {
                             final bean = filtered[index];
                             return _BeanCard(
                               bean: bean,
+                              showDetails: showDetails,
                               onTap: () => context.go('/beans/${bean.id}'),
                             );
                           },
@@ -174,6 +180,7 @@ class _BeansListScreenState extends ConsumerState<BeansListScreen> {
                                 Expanded(
                                   child: _BeanCard(
                                     bean: left,
+                                    showDetails: showDetails,
                                     onTap: () =>
                                         context.go('/beans/${left.id}'),
                                   ),
@@ -184,6 +191,7 @@ class _BeansListScreenState extends ConsumerState<BeansListScreen> {
                                       ? const SizedBox.shrink()
                                       : _BeanCard(
                                           bean: right,
+                                          showDetails: showDetails,
                                           onTap: () =>
                                               context.go('/beans/${right.id}'),
                                         ),
@@ -206,9 +214,14 @@ class _BeansListScreenState extends ConsumerState<BeansListScreen> {
 }
 
 class _BeanCard extends StatelessWidget {
-  const new({required this.bean, required this.onTap});
+  const new({
+    required this.bean,
+    required this.showDetails,
+    required this.onTap,
+  });
 
   final Bean bean;
+  final bool showDetails;
   final VoidCallback onTap;
 
   @override
@@ -216,55 +229,92 @@ class _BeanCard extends StatelessWidget {
     final colors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final dateFmt = DateFormat.yMMMd();
-    final metadata = <String>[
+    final originProcess = <String>[
       if (bean.origin != null && bean.origin!.trim().isNotEmpty) bean.origin!,
       if (bean.process != null && bean.process!.trim().isNotEmpty)
         bean.process!,
-      if (bean.roastLevel != null && bean.roastLevel!.trim().isNotEmpty)
-        bean.roastLevel!,
     ];
+    final parsedRoast = RoastLevel.tryParse(bean.roastLevel);
+    final rawRoast = bean.roastLevel?.trim();
+    final hasLegacyRoast =
+        parsedRoast == null && rawRoast != null && rawRoast.isNotEmpty;
     final weight = Units.formatBagWeight(bean.weightG);
+    final hasDetails =
+        showDetails &&
+        (originProcess.isNotEmpty ||
+            parsedRoast != null ||
+            hasLegacyRoast ||
+            weight != null ||
+            bean.roastDate != null);
 
     return HairlineCard(
       onTap: onTap,
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  bean.roaster,
-                  style: textTheme.labelMedium?.copyWith(color: colors.accent),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      bean.roaster,
+                      style: textTheme.labelMedium?.copyWith(
+                        color: colors.accent,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(bean.name, style: textTheme.titleMedium),
+                  ],
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(bean.name, style: textTheme.titleMedium),
-                if (metadata.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(metadata.join(' · '), style: textTheme.bodyMedium),
-                ],
-                if (weight != null || bean.roastDate != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.lg,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      if (weight != null)
-                        Text(weight, style: AppTypography.metricSmall(context)),
-                      if (bean.roastDate != null)
-                        Text(
-                          'Roasted '
-                          '${dateFmt.format(bean.roastDate!.toLocal())}',
-                          style: AppTypography.metricSmall(context),
-                        ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(Icons.chevron_right, color: colors.inkTertiary),
+            ],
           ),
-          Icon(Icons.chevron_right, color: colors.inkTertiary),
+          if (hasDetails) ...[
+            if (parsedRoast != null ||
+                originProcess.isNotEmpty ||
+                hasLegacyRoast) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (parsedRoast != null)
+                    RoastLevelIndicator(level: parsedRoast),
+                  if (originProcess.isNotEmpty || hasLegacyRoast)
+                    Text(
+                      [
+                        ...originProcess,
+                        if (hasLegacyRoast) rawRoast,
+                      ].join(' · '),
+                      style: textTheme.bodyMedium,
+                    ),
+                ],
+              ),
+            ],
+            if (weight != null || bean.roastDate != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.lg,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (weight != null)
+                    Text(weight, style: AppTypography.metricSmall(context)),
+                  if (bean.roastDate != null)
+                    Text(
+                      'Roasted '
+                      '${dateFmt.format(bean.roastDate!.toLocal())}',
+                      style: AppTypography.metricSmall(context),
+                    ),
+                ],
+              ),
+            ],
+          ],
         ],
       ),
     );

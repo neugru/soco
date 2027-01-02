@@ -14,7 +14,7 @@ import 'package:soco/src/features/equipment/domain/equipment.dart';
 import 'package:soco/src/features/equipment/domain/equipment_setting.dart';
 import 'package:soco/src/features/recipes/presentation/recipe_form_screen.dart';
 import 'package:soco/src/features/recipes/presentation/widgets/recipe_setting_inputs.dart';
-import 'package:soco/src/features/settings/presentation/settings_screen.dart';
+import 'package:soco/src/features/settings/presentation/appearance_settings_screen.dart';
 
 import '../fakes/fake_repositories.dart';
 
@@ -479,7 +479,7 @@ void main() {
             overrides: buildFakeRepositoryOverrides(store),
             child: MaterialApp(
               theme: AppTheme.light(),
-              home: const SettingsScreen(),
+              home: const AppearanceSettingsScreen(),
             ),
           ),
         );

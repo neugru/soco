@@ -26,8 +26,12 @@
 - **Spacing & Responsive Reflow (`lib/src/core/theme/app_spacing.dart`):**
   - Strict `4pt/8pt` scale with `48x48dp` minimum touch targets and explicit spacing between adjacent actions.
   - Three responsive bands: compact single-column mobile (`< 680px` list / `< 440px` stacked form rows), 2-column tablet/desktop list grids (`>= 680px`), and `NavigationRail` desktop shell (`>= 720px`, centered up to `1040px`).
-- **Icon Vocabulary (`app_shell_scaffold.dart`, `equipment_type_ui.dart`):**
+- **Icon Vocabulary (`app_shell_scaffold.dart`, `equipment_type_ui.dart`, `roast_level_widgets.dart`):**
   - Each domain category carries a distinct glyph: `Icons.coffee_maker_outlined` (Espresso Machine), `Icons.cyclone_outlined` (Grinder burrs, distinct from Beans), `Icons.precision_manufacturing_outlined` (All-in-One), `Icons.local_cafe_outlined` (Brewer), `Icons.grain_outlined` (Beans).
   - `Icons.star` / `Icons.star_outline` is reserved solely for the 1-tap recipe Favorites status indicator and filter toggle.
+  - Bean roast level uses a custom geometric 5-bean pictogram (`RoastLevelIndicator` / `RoastLevelPicker`: flat rotated oval with S-crease, `inkPrimary` filled / `controlBorder` outlined) because Material Icons lacks a single coffee-bean glyph and `Icons.grain` represents the Beans category.
+- **Settings Hub & Per-Page Display Settings (`settings_screen.dart`, `appearance_settings_screen.dart`, `data_settings_screen.dart`):**
+  - The root `/settings` screen is strictly a navigation hub organized into `PREFERENCES`, `DATA & BACKUP`, and `ACCOUNT & PRIVACY`; trailing chevrons appear **only** on rows that open another page (action rows like export, import, and wipe inside `/settings/data` omit chevrons).
+  - `/settings/appearance` separates global `THEME` controls from per-page groups (starting with `BEANS` -> `Compact cards`, persisted via `beans_card_detailed`), keeping list AppBars minimal and avoiding shared cross-page density toggles.
 - **Copy & Tone:**
   - Direct, plain-spoken barista utility prose in sentence case, zero em dashes, zero buzzwords, and honest placeholders for unimplemented cloud features or pending legal copy.

@@ -7,7 +7,9 @@ import 'package:soco/src/core/providers/repository_providers.dart';
 import 'package:soco/src/core/theme/theme.dart';
 import 'package:soco/src/core/widgets/widgets.dart';
 import 'package:soco/src/features/beans/domain/bean.dart';
+import 'package:soco/src/features/beans/domain/roast_level.dart';
 import 'package:soco/src/features/beans/presentation/beans_providers.dart';
+import 'package:soco/src/features/beans/presentation/widgets/roast_level_widgets.dart';
 
 /// Add/edit form screen for coffee beans.
 class BeanFormScreen extends ConsumerStatefulWidget {
@@ -28,10 +30,11 @@ class _BeanFormScreenState extends ConsumerState<BeanFormScreen> {
   final _nameController = TextEditingController();
   final _originController = TextEditingController();
   final _processController = TextEditingController();
-  final _roastLevelController = TextEditingController();
   final _weightController = TextEditingController();
   final _notesController = TextEditingController();
 
+  RoastLevel? _roastLevel;
+  String? _legacyRoastText;
   DateTime? _roastDate;
   Bean? _existing;
   bool _hydrated = false;
@@ -43,7 +46,6 @@ class _BeanFormScreenState extends ConsumerState<BeanFormScreen> {
     _nameController.dispose();
     _originController.dispose();
     _processController.dispose();
-    _roastLevelController.dispose();
     _weightController.dispose();
     _notesController.dispose();
     super.dispose();
@@ -57,7 +59,13 @@ class _BeanFormScreenState extends ConsumerState<BeanFormScreen> {
     _nameController.text = bean.name;
     _originController.text = bean.origin ?? '';
     _processController.text = bean.process ?? '';
-    _roastLevelController.text = bean.roastLevel ?? '';
+    _roastLevel = RoastLevel.tryParse(bean.roastLevel);
+    _legacyRoastText =
+        (_roastLevel == null &&
+            bean.roastLevel != null &&
+            bean.roastLevel!.trim().isNotEmpty)
+        ? bean.roastLevel!.trim()
+        : null;
     _weightController.text = bean.weightG == null
         ? ''
         : (bean.weightG == bean.weightG!.roundToDouble()
@@ -105,7 +113,7 @@ class _BeanFormScreenState extends ConsumerState<BeanFormScreen> {
         name: _nameController.text.trim(),
         origin: _trimOrNull(_originController),
         process: _trimOrNull(_processController),
-        roastLevel: _trimOrNull(_roastLevelController),
+        roastLevel: _roastLevel?.storageValue ?? _legacyRoastText,
         roastDate: _roastDate,
         weightG: weightG,
         notes: _trimOrNull(_notesController),
@@ -234,14 +242,6 @@ class _BeanFormScreenState extends ConsumerState<BeanFormScreen> {
                           ),
                           textInputAction: TextInputAction.next,
                         );
-                        final roastLevelField = TextFormField(
-                          controller: _roastLevelController,
-                          decoration: const InputDecoration(
-                            labelText: 'Roast level (optional)',
-                            hintText: 'e.g. Light, Medium',
-                          ),
-                          textInputAction: TextInputAction.next,
-                        );
                         final weightField = TextFormField(
                           controller: _weightController,
                           decoration: const InputDecoration(
@@ -269,8 +269,6 @@ class _BeanFormScreenState extends ConsumerState<BeanFormScreen> {
                               const SizedBox(height: AppSpacing.md),
                               processField,
                               const SizedBox(height: AppSpacing.md),
-                              roastLevelField,
-                              const SizedBox(height: AppSpacing.md),
                               weightField,
                             ],
                           );
@@ -286,16 +284,19 @@ class _BeanFormScreenState extends ConsumerState<BeanFormScreen> {
                               ],
                             ),
                             const SizedBox(height: AppSpacing.md),
-                            Row(
-                              children: [
-                                Expanded(child: roastLevelField),
-                                const SizedBox(width: AppSpacing.md),
-                                Expanded(child: weightField),
-                              ],
-                            ),
+                            weightField,
                           ],
                         );
                       },
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    RoastLevelPicker(
+                      value: _roastLevel,
+                      legacyText: _legacyRoastText,
+                      onChanged: (next) => setState(() {
+                        _roastLevel = next;
+                        _legacyRoastText = null;
+                      }),
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     Row(

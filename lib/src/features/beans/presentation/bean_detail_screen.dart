@@ -8,7 +8,9 @@ import 'package:soco/src/core/providers/repository_providers.dart';
 import 'package:soco/src/core/theme/theme.dart';
 import 'package:soco/src/core/widgets/widgets.dart';
 import 'package:soco/src/features/beans/domain/bean.dart';
+import 'package:soco/src/features/beans/domain/roast_level.dart';
 import 'package:soco/src/features/beans/presentation/beans_providers.dart';
+import 'package:soco/src/features/beans/presentation/widgets/roast_level_widgets.dart';
 import 'package:soco/src/features/recipes/domain/recipe.dart';
 
 /// Detail view for a coffee bean displaying metadata, tasting notes, linked
@@ -204,6 +206,9 @@ class BeanDetailScreen extends ConsumerWidget {
                             final itemWidth =
                                 (constraints.maxWidth - gap * (columns - 1)) /
                                 columns;
+                            final parsedRoast = RoastLevel.tryParse(
+                              bean.roastLevel,
+                            );
                             return Wrap(
                               spacing: gap,
                               runSpacing: AppSpacing.md,
@@ -222,6 +227,12 @@ class BeanDetailScreen extends ConsumerWidget {
                                   width: itemWidth,
                                   label: 'ROAST LEVEL',
                                   value: bean.roastLevel ?? Units.emptyDash,
+                                  customChild: parsedRoast == null
+                                      ? null
+                                      : RoastLevelIndicator(
+                                          level: parsedRoast,
+                                          showLabel: true,
+                                        ),
                                 ),
                                 _MetaField(
                                   width: itemWidth,
@@ -326,12 +337,14 @@ class _MetaField extends StatelessWidget {
     required this.label,
     required this.value,
     this.tabular = false,
+    this.customChild,
   });
 
   final double width;
   final String label;
   final String value;
   final bool tabular;
+  final Widget? customChild;
 
   @override
   Widget build(BuildContext context) {
@@ -343,12 +356,13 @@ class _MetaField extends StatelessWidget {
         children: [
           Text(label, style: AppTypography.microLabel(context)),
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            value,
-            style: tabular
-                ? AppTypography.metricMedium(context)
-                : textTheme.bodyLarge,
-          ),
+          customChild ??
+              Text(
+                value,
+                style: tabular
+                    ? AppTypography.metricMedium(context)
+                    : textTheme.bodyLarge,
+              ),
         ],
       ),
     );

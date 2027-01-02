@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:soco/src/core/theme/theme.dart';
 import 'package:soco/src/features/beans/domain/bean.dart';
 import 'package:soco/src/features/settings/domain/export_bundle.dart';
-import 'package:soco/src/features/settings/presentation/settings_screen.dart';
+import 'package:soco/src/features/settings/presentation/data_settings_screen.dart';
 
 import '../fakes/fake_repositories.dart';
 
@@ -29,11 +29,14 @@ void main() {
           overrides: buildFakeRepositoryOverrides(store),
           child: MaterialApp(
             theme: AppTheme.light(),
-            home: const SettingsScreen(),
+            home: const DataSettingsScreen(),
           ),
         ),
       );
       await tester.pumpAndSettle();
+
+      // Action rows omit trailing navigation chevrons.
+      expect(find.byIcon(Icons.chevron_right), findsNothing);
 
       // Export JSON dialog renders schema v1 output.
       await tester.tap(find.text('Export data (JSON)'));
