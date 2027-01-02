@@ -1,7 +1,7 @@
 name: soco
 description: "soco — The Social Coffee app for home baristas."
 publish_to: 'none'
-version: 0.2.0
+version: 0.3.0
 
 environment:
   sdk: ^3.14.4
