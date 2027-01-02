@@ -1,18 +1,22 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:soco/src/core/preferences/app_preferences.dart';
 
 part 'theme_mode_provider.g.dart';
 
-/// Controls the active [ThemeMode] across the application.
+/// Controls and persists the active [ThemeMode] across the application.
 @Riverpod(keepAlive: true)
 class ThemeModeController extends _$ThemeModeController {
   @override
-  ThemeMode build() => ThemeMode.system;
+  ThemeMode build() => ref.watch(appPreferencesProvider).loadThemeMode();
 
-  /// Updates the active [ThemeMode] when [mode] differs from the current value.
+  /// Updates the active [ThemeMode] and persists it locally.
   void select(ThemeMode mode) {
     if (state != mode) {
       state = mode;
+      unawaited(ref.read(appPreferencesProvider).saveThemeMode(mode));
     }
   }
 }

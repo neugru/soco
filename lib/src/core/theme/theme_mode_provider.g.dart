@@ -8,15 +8,15 @@ part of 'theme_mode_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Controls the active [ThemeMode] across the application.
+/// Controls and persists the active [ThemeMode] across the application.
 
 @ProviderFor(ThemeModeController)
 final themeModeControllerProvider = ThemeModeControllerProvider._();
 
-/// Controls the active [ThemeMode] across the application.
+/// Controls and persists the active [ThemeMode] across the application.
 final class ThemeModeControllerProvider
     extends $NotifierProvider<ThemeModeController, ThemeMode> {
-  /// Controls the active [ThemeMode] across the application.
+  /// Controls and persists the active [ThemeMode] across the application.
   ThemeModeControllerProvider._()
     : super(
         from: null,
@@ -45,9 +45,9 @@ final class ThemeModeControllerProvider
 }
 
 String _$themeModeControllerHash() =>
-    r'36531fc4160d4d954feabb868fd7ce84c5016f14';
+    r'cc08243d82845cd5a18b0feb33cb8603d4b2a86c';
 
-/// Controls the active [ThemeMode] across the application.
+/// Controls and persists the active [ThemeMode] across the application.
 
 abstract class _$ThemeModeController extends $Notifier<ThemeMode> {
   ThemeMode build();
